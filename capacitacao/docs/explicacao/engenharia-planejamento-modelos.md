@@ -4,13 +4,13 @@
 
 ## Três respostas certas para a mesma pergunta
 
-Nas duas partes da prática de SQL, você criou a base de estudo e viu as armadilhas de juntar, contar e somar. Agora volte à pergunta da gestão: **quanto já foi pago?** Com os mesmos cinco empenhos, três consultas corretas devolvem três totais diferentes:
+Nas duas partes da prática de SQL, você criou a base de estudo e viu as armadilhas de juntar, contar e somar. Agora volte à pergunta da gestão: **quanto já foi pago?** Com os mesmos 300 empenhos, três consultas corretas devolvem três totais diferentes:
 
 | Se o total considerar… | Total pago |
 |---|---|
-| Só os contratos ativos | 95.500,50 |
-| Todos os contratos, ativos e inativos | 110.500,50 |
-| Todos os empenhos, inclusive o que não tem contrato | 117.750,50 |
+| Só os contratos ativos | 16.143.774,25 |
+| Todos os contratos, ativos e inativos | 20.810.632,25 |
+| Todos os empenhos, inclusive os que não têm contrato | 20.909.182,25 |
 
 Nenhuma das três consultas tem erro de SQL. Elas respondem a perguntas diferentes, e só quem usa o indicador pode dizer qual é a pergunta certa. Se essa decisão não for tomada antes, ela será tomada sem querer, por quem escrever o primeiro `where`.
 

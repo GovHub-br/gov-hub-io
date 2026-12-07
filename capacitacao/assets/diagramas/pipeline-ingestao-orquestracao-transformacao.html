@@ -206,7 +206,7 @@ svg.arrows text { font-family: var(--font); font-size: 11.5px; font-weight: 600;
       <div class="node" id="coleta"><span class="pill">Ingestão</span><h3>Coleta em Python</h3><p>um cliente por fonte</p><span class="tag">plugins/cliente_*.py</span></div>
       <div class="node" id="raw"><span class="pill">Ingestão</span><h3>Raw no PostgreSQL</h3><p>o dado como chegou, em texto</p><span class="tag">um schema por fonte</span></div>
       <div class="node" id="dbt"><span class="pill pill--magenta">Transformação</span><h3>dbt</h3><p>bronze → silver → gold, em SQL versionado</p><span class="tag">dags/dbt/ipea/models/</span></div>
-      <div class="node node--out" id="painel"><h3>Superset</h3><p>painéis leem a gold</p><span class="tag">nível 4</span></div>
+      <div class="node node--out" id="painel"><h3>Superset</h3><p>painéis leem a gold</p><span class="tag">datasets e gráficos</span></div>
     </div>
     <div class="row" style="grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 110px">
       <div class="node node--navy" id="airflow" style="grid-column: 2 / span 3; height: 150px"><h3>Airflow · Orquestração</h3><p>agenda, põe em ordem, tenta de novo e guarda o log de cada etapa</p></div>

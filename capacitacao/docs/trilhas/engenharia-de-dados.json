@@ -19,12 +19,12 @@
       "caixa": "Preparação local"
     },
     {
-      "rotulo": "Dado",
-      "caixa": "Modelagem e camadas"
+      "rotulo": "Pipeline",
+      "caixa": "Ingestão e orquestração"
     },
     {
-      "rotulo": "Pipeline",
-      "caixa": "Ingestão, orquestração e transformação"
+      "rotulo": "Dado",
+      "caixa": "SQL, modelagem e dbt"
     },
     {
       "rotulo": "Evolução",
@@ -268,8 +268,98 @@
     },
     {
       "numero": 3,
-      "titulo": "Modelagem e construção das camadas de dados",
-      "descricao": "Construa, com uma base de estudo que imita os contratos do Gov Hub, uma tabela que responde quanto foi contratado e pago: população, especificação, camadas, granularidade, formas de entrega, regras reutilizáveis, histórico e validação.",
+      "titulo": "Ingestão e orquestração",
+      "descricao": "Traga o dado da fonte para o banco com dados reais do PNCP: coleta em Python, gravação sem duplicar, DAG no Airflow e reprocessamento. A transformação do que você gravar vem no nível 4.",
+      "etapa": "Pipeline",
+      "icone": "assets/icones/deploy-sober.svg",
+      "selo": "essencial",
+      "itens": [
+        {
+          "id": "explicacao/engenharia-ingestao",
+          "titulo": "Ingestão: trazer o dado da fonte para o banco",
+          "doc": "docs/explicacao/engenharia-ingestao.md",
+          "tipo": "explicacao",
+          "tipo_nome": "Explicação",
+          "papel": "core",
+          "papel_nome": "Essencial",
+          "icone": "assets/icones/light-bulb-sober.svg"
+        },
+        {
+          "id": "explicacao/engenharia-orquestracao",
+          "titulo": "Orquestração: quem roda o quê, quando e em que ordem",
+          "doc": "docs/explicacao/engenharia-orquestracao.md",
+          "tipo": "explicacao",
+          "tipo_nome": "Explicação",
+          "papel": "core",
+          "papel_nome": "Essencial",
+          "icone": "assets/icones/light-bulb-sober.svg"
+        },
+        {
+          "id": "explicacao/engenharia-idempotencia",
+          "titulo": "Cargas completas, incrementais e idempotência",
+          "doc": "docs/explicacao/engenharia-idempotencia.md",
+          "tipo": "explicacao",
+          "tipo_nome": "Explicação",
+          "papel": "core",
+          "papel_nome": "Essencial",
+          "icone": "assets/icones/light-bulb-sober.svg"
+        },
+        {
+          "id": "tutoriais/engenharia-coleta-python",
+          "titulo": "Prática: coletar dados de uma API com Python",
+          "doc": "docs/tutoriais/engenharia-coleta-python.md",
+          "tipo": "tutorial",
+          "tipo_nome": "Tutorial",
+          "papel": "core",
+          "papel_nome": "Essencial",
+          "icone": "assets/icones/book-open-sober.svg"
+        },
+        {
+          "id": "tutoriais/engenharia-ingestao-bancos",
+          "titulo": "Prática: gravar a coleta em bancos de dados",
+          "doc": "docs/tutoriais/engenharia-ingestao-bancos.md",
+          "tipo": "tutorial",
+          "tipo_nome": "Tutorial",
+          "papel": "core",
+          "papel_nome": "Essencial",
+          "icone": "assets/icones/book-open-sober.svg"
+        },
+        {
+          "id": "tutoriais/engenharia-airflow-dag",
+          "titulo": "Prática: orquestrar a coleta com o Airflow",
+          "doc": "docs/tutoriais/engenharia-airflow-dag.md",
+          "tipo": "tutorial",
+          "tipo_nome": "Tutorial",
+          "papel": "core",
+          "papel_nome": "Essencial",
+          "icone": "assets/icones/book-open-sober.svg"
+        },
+        {
+          "id": "guias/engenharia-reprocessamento",
+          "titulo": "Reprocessamento e mudanças na fonte",
+          "doc": "docs/guias/engenharia-reprocessamento.md",
+          "tipo": "guia",
+          "tipo_nome": "Guia",
+          "papel": "core",
+          "papel_nome": "Essencial",
+          "icone": "assets/icones/wrench-sober.svg"
+        },
+        {
+          "id": "referencia/engenharia-fontes",
+          "titulo": "Fontes e clientes do repositório",
+          "doc": "docs/referencia/engenharia-fontes.md",
+          "tipo": "referencia",
+          "tipo_nome": "Referência",
+          "papel": "support",
+          "papel_nome": "Apoio",
+          "icone": "assets/icones/document-text-sober.svg"
+        }
+      ]
+    },
+    {
+      "numero": 4,
+      "titulo": "SQL, modelagem de dados e dbt",
+      "descricao": "Transforme o dado em resposta. Comece em SQL, numa base de estudo simplificada que imita os contratos do Gov Hub: quem entra, camadas, granularidade e forma da entrega. Depois, com dbt, leve da raw à gold as contratações do PNCP que você coletou no nível 3: o que você fez até aqui volta a ser usado. Feche com regras reutilizáveis, histórico e validação.",
       "etapa": "Dado",
       "icone": "assets/icones/database-sober.svg",
       "selo": "essencial",
@@ -335,6 +425,26 @@
           "icone": "assets/icones/light-bulb-sober.svg"
         },
         {
+          "id": "explicacao/engenharia-transformacao",
+          "titulo": "Transformação: da raw à gold com SQL versionado",
+          "doc": "docs/explicacao/engenharia-transformacao.md",
+          "tipo": "explicacao",
+          "tipo_nome": "Explicação",
+          "papel": "core",
+          "papel_nome": "Essencial",
+          "icone": "assets/icones/light-bulb-sober.svg"
+        },
+        {
+          "id": "tutoriais/engenharia-dbt-camadas",
+          "titulo": "Prática: transformar com dbt, da raw à gold",
+          "doc": "docs/tutoriais/engenharia-dbt-camadas.md",
+          "tipo": "tutorial",
+          "tipo_nome": "Tutorial",
+          "papel": "core",
+          "papel_nome": "Essencial",
+          "icone": "assets/icones/book-open-sober.svg"
+        },
+        {
           "id": "explicacao/engenharia-modelos-reutilizaveis",
           "titulo": "Onde mora cada regra: modelos, macros e reutilização no dbt",
           "doc": "docs/explicacao/engenharia-modelos-reutilizaveis.md",
@@ -363,116 +473,6 @@
           "papel": "core",
           "papel_nome": "Essencial",
           "icone": "assets/icones/wrench-sober.svg"
-        }
-      ]
-    },
-    {
-      "numero": 4,
-      "titulo": "Ingestão, orquestração e transformação",
-      "descricao": "Entenda os três trabalhos de um pipeline e faça cada um com dados reais do PNCP: coleta em Python, gravação no banco sem duplicar, DAG no Airflow, reprocessamento e modelos dbt até a gold.",
-      "etapa": "Pipeline",
-      "icone": "assets/icones/deploy-sober.svg",
-      "selo": "essencial",
-      "itens": [
-        {
-          "id": "explicacao/engenharia-ingestao",
-          "titulo": "Ingestão: trazer o dado da fonte para o banco",
-          "doc": "docs/explicacao/engenharia-ingestao.md",
-          "tipo": "explicacao",
-          "tipo_nome": "Explicação",
-          "papel": "core",
-          "papel_nome": "Essencial",
-          "icone": "assets/icones/light-bulb-sober.svg"
-        },
-        {
-          "id": "explicacao/engenharia-orquestracao",
-          "titulo": "Orquestração: quem roda o quê, quando e em que ordem",
-          "doc": "docs/explicacao/engenharia-orquestracao.md",
-          "tipo": "explicacao",
-          "tipo_nome": "Explicação",
-          "papel": "core",
-          "papel_nome": "Essencial",
-          "icone": "assets/icones/light-bulb-sober.svg"
-        },
-        {
-          "id": "explicacao/engenharia-transformacao",
-          "titulo": "Transformação: da raw à gold com SQL versionado",
-          "doc": "docs/explicacao/engenharia-transformacao.md",
-          "tipo": "explicacao",
-          "tipo_nome": "Explicação",
-          "papel": "core",
-          "papel_nome": "Essencial",
-          "icone": "assets/icones/light-bulb-sober.svg"
-        },
-        {
-          "id": "explicacao/engenharia-idempotencia",
-          "titulo": "Cargas completas, incrementais e idempotência",
-          "doc": "docs/explicacao/engenharia-idempotencia.md",
-          "tipo": "explicacao",
-          "tipo_nome": "Explicação",
-          "papel": "core",
-          "papel_nome": "Essencial",
-          "icone": "assets/icones/light-bulb-sober.svg"
-        },
-        {
-          "id": "tutoriais/engenharia-coleta-python",
-          "titulo": "Prática: coletar dados de uma API com Python",
-          "doc": "docs/tutoriais/engenharia-coleta-python.md",
-          "tipo": "tutorial",
-          "tipo_nome": "Tutorial",
-          "papel": "core",
-          "papel_nome": "Essencial",
-          "icone": "assets/icones/book-open-sober.svg"
-        },
-        {
-          "id": "tutoriais/engenharia-ingestao-bancos",
-          "titulo": "Prática: gravar a coleta em bancos de dados",
-          "doc": "docs/tutoriais/engenharia-ingestao-bancos.md",
-          "tipo": "tutorial",
-          "tipo_nome": "Tutorial",
-          "papel": "core",
-          "papel_nome": "Essencial",
-          "icone": "assets/icones/book-open-sober.svg"
-        },
-        {
-          "id": "tutoriais/engenharia-airflow-dag",
-          "titulo": "Prática: orquestrar a coleta com o Airflow",
-          "doc": "docs/tutoriais/engenharia-airflow-dag.md",
-          "tipo": "tutorial",
-          "tipo_nome": "Tutorial",
-          "papel": "core",
-          "papel_nome": "Essencial",
-          "icone": "assets/icones/book-open-sober.svg"
-        },
-        {
-          "id": "guias/engenharia-reprocessamento",
-          "titulo": "Reprocessamento e mudanças na fonte",
-          "doc": "docs/guias/engenharia-reprocessamento.md",
-          "tipo": "guia",
-          "tipo_nome": "Guia",
-          "papel": "core",
-          "papel_nome": "Essencial",
-          "icone": "assets/icones/wrench-sober.svg"
-        },
-        {
-          "id": "tutoriais/engenharia-dbt-camadas",
-          "titulo": "Prática: transformar com dbt, da raw à gold",
-          "doc": "docs/tutoriais/engenharia-dbt-camadas.md",
-          "tipo": "tutorial",
-          "tipo_nome": "Tutorial",
-          "papel": "core",
-          "papel_nome": "Essencial",
-          "icone": "assets/icones/book-open-sober.svg"
-        },
-        {
-          "id": "referencia/engenharia-fontes",
-          "titulo": "Fontes e clientes do repositório",
-          "doc": "docs/referencia/engenharia-fontes.md",
-          "tipo": "referencia",
-          "tipo_nome": "Referência",
-          "papel": "support",
-          "papel_nome": "Apoio",
-          "icone": "assets/icones/document-text-sober.svg"
         },
         {
           "id": "referencia/engenharia-comandos",

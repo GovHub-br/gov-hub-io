@@ -45,14 +45,14 @@ from bronze, sem_contrato, gold;
 ```text
  pago_na_bronze | sem_contrato | pago_na_gold | diferenca_sem_explicacao
 ----------------+--------------+--------------+--------------------------
-      117750.50 |      7250.00 |     95500.50 |                 15000.00
+    20909182.25 |     98550.00 |  16143774.25 |               4666858.00
 ```
 
-Os 7.250,00 do empenho sem contrato estão previstos na especificação. Os 15.000,00 restantes, não: são o pagamento do contrato 104, que é inativo. O filtro `situacao = 'Ativo'` da silver, copiado do modelo real, tira os inativos da associação com empenhos, e a gold, que lista todos os contratos, recebe o 104 sem pagamento.
+Os 98.550,00 dos empenhos sem contrato estão previstos na especificação. Os 4.666.858,00 restantes, não: são pagamentos de 31 contratos inativos, entre eles os 15.000,00 do contrato 104. O filtro `situacao = 'Ativo'` da silver, copiado do modelo real, tira os inativos da associação com empenhos, e a gold, que lista todos os contratos, recebe os inativos sem pagamento.
 
 Reconciliar não é exigir que os números sejam iguais; é exigir que **toda diferença tenha explicação**. Esta não tinha, e a correção vai para a camada responsável: retirar o filtro da silver. Com isso, a diferença sem explicação vai a zero.
 
-A correção traz uma lição a mais. Com o pagamento de volta, o 104 (inativo e pago por inteiro) passa a aparecer como `pendente_baixa = 'Sim'`, porque a gold usa a regra do modelo real, "pago igual ao global". Antes, ele dava "Não" por acaso, sem pagamento. O teste dos casos da especificação pega a divergência, e a regra da gold passa a exigir também `c.situacao = 'Ativo'`. **Corrigir uma camada pode mudar o resultado de outra regra: rode todos os testes depois de cada correção.**
+A correção traz uma lição a mais. Com o pagamento de volta, o 104 (inativo e pago por inteiro) passa a aparecer como `pendente_baixa = 'Sim'`, porque a gold usa a regra do modelo real, "pago igual ao global". Antes, ele dava "Não" por acaso, sem pagamento. Acontece com 6 contratos inativos. O teste dos casos da especificação pega a divergência, e a regra da gold passa a exigir também `c.situacao = 'Ativo'`. **Corrigir uma camada pode mudar o resultado de outra regra: rode todos os testes depois de cada correção.**
 
 **No projeto real**, a silver `contratos_empenhos` tem o mesmo filtro, e a gold `contratos_resumo` lista todos os contratos. Num banco local verificado em novembro de 2026, nenhum contrato inativo tinha `despesas_pagas` preenchido, embora a descrição da coluna diga "Valor total já pago do contrato conforme registros do SIAFI". Pode ser intencional mostrar pagamentos só de contratos ativos, mas regra e descrição precisam dizer a mesma coisa. É uma decisão para a área responsável, e a reconciliação é o que a tornou visível.
 
@@ -103,7 +103,7 @@ O [commit 6238c36, de 18/08/2026](https://github.com/GovHub-br/data-application-
 
 ## Pronto
 
-A entrega está pronta quando cada pergunta da lista tem uma resposta que alguém pode conferir: uma consulta, um teste ou uma linha da descrição. No próximo nível, o foco passa a alimentar, automatizar e operar esse percurso.
+A entrega está pronta quando cada pergunta da lista tem uma resposta que alguém pode conferir: uma consulta, um teste ou uma linha da descrição. No próximo nível, você usa o percurso inteiro, da ingestão à gold, para levar uma base nova ao Gov Hub.
 
 ## Confira o que entendeu
 
@@ -118,4 +118,4 @@ A entrega está pronta quando cada pergunta da lista tem uma resposta que algué
 ## Veja também
 
 - [Posição atual e histórico: reconstrução, incremental e snapshot](../explicacao/engenharia-historico.md)
-- [Ingestão: trazer o dado da fonte para o banco](../explicacao/engenharia-ingestao.md)
+- [O caminho de uma base nova, da issue ao painel](../explicacao/engenharia-base-nova.md), a primeira aula do nível 5

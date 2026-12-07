@@ -310,6 +310,11 @@ células de código começam por `# Rode e observe`, `# Sua vez` ou `# Confira`.
 notebooks com e sem as respostas. Ele precisa de `duckdb httpx pandas matplotlib nbclient nbformat ipykernel`
 e é pulado quando eles faltam.
 
+Em todo notebook de Engenharia de Dados, a primeira célula de código (marcada com a tag `ambiente`)
+para a execução se o Python for o global da máquina, antes de qualquer `%pip install`, e a célula de
+texto **Antes de rodar**, acima dela, ensina a criar o ambiente virtual. Copie as duas para um
+notebook novo; `tests/test_notebooks.py` confere isso sem precisar de pacotes.
+
 O texto da aula e o notebook trazem o mesmo passo a passo: ao mudar um, mude o outro. Os notebooks são
 publicados **sem saídas**, para rodar do zero, e seguem a identidade visual do Gov Hub com HTML inline
 (faixa de abertura, quadros e ícones em *data URI*; diagramas como anexo PNG), que o JupyterLab e o

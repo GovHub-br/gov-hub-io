@@ -43,7 +43,7 @@ O que costuma entrar por engano, e como evitar:
 | O que | Por que não entra | O que fazer |
 |---|---|---|
 | `+database: postgres` no `dbt_project.yml` e a mudança do `profiles.yml` (nível 2) | São ajustes do **seu** ambiente local | `git add -p` no `dbt_project.yml`, escolhendo só o bloco `pncp_dbt` |
-| Arquivos de estudo, como a pasta `formacao` do nível 4 | Eram para aprender, e não para o projeto | Descarte-os antes (`git status` mostra) |
+| Arquivos de estudo, como as pastas `formacao` dos níveis 3 e 4 | Eram para aprender, e não para o projeto | Descarte-os antes (`git status` mostra) |
 | Notebooks e capturas de tela | Não são código do projeto | Deixe fora |
 | `.env`, com senhas | Segredo | O `.gitignore` já o ignora; confira que ele não aparece no `git status` |
 

@@ -4,6 +4,8 @@
 
 ## Primeiro: o que é uma carga?
 
+Na [aula de orquestração](engenharia-orquestracao.md), uma tarefa que falha é tentada de novo. Isso só é seguro se repetir a gravação não duplicar nem estragar o dado, e é esse o assunto desta aula.
+
 Uma **carga** é uma operação que grava um conjunto de dados no destino. A **entrada** é o conjunto recebido; o **estado final** é o conteúdo que ficou guardado depois da operação.
 
 Uma **chave** identifica qual registro estamos tratando. Pense no número de um contrato, combinado com o órgão e o ano quando necessário. Já o valor do contrato pode mudar sem que ele deixe de ser o mesmo contrato.
@@ -18,7 +20,7 @@ Uma **chave** identifica qual registro estamos tratando. Pense no número de um 
 
 O upsert combina duas ações: **insert**, inserir uma linha que ainda não existe; e **update**, atualizar uma linha existente. Ele depende da chave para distinguir essas situações.
 
-Ao encontrar o termo `conflict_fields`, leia-o como “campos usados para reconhecer que o registro já existe”. A granularidade, estudada adiante, define exatamente o que cada linha representa e ajuda a escolher esses campos.
+Ao encontrar o termo `conflict_fields`, leia-o como “campos usados para reconhecer que o registro já existe”. A [granularidade](engenharia-granularidade.md), estudada no nível 4, define exatamente o que cada linha representa e ajuda a escolher esses campos.
 
 Uma coleta falhou e foi disparada novamente. Se a segunda execução duplicar os empenhos, o total do painel ficará errado mesmo com todas as tarefas verdes.
 

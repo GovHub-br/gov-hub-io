@@ -4,7 +4,7 @@ titulo: Engenharia de Dados no Gov Hub
 descricao: Dos fundamentos, num cenário fictício, à contribuição de uma base nova ao projeto, com PostgreSQL, Python, Airflow e dbt.
 categoria: tecnica
 chamada: Um indicador confiável começa antes do gráfico. Se a área é nova para você, comece pelos fundamentos, num cenário fictício. Depois, entenda o Gov Hub, prepare o ambiente, aprenda a coletar, organizar e testar dados e, no fim, adicione uma base nova à aplicação.
-etapas: Fundamentos=Pipeline num cenário fictício | Base=Conceitos e projeto | Ambiente=Preparação local | Dado=Modelagem e camadas | Pipeline=Ingestão, orquestração e transformação | Evolução=Contribuir com uma base nova
+etapas: Fundamentos=Pipeline num cenário fictício | Base=Conceitos e projeto | Ambiente=Preparação local | Pipeline=Ingestão e orquestração | Dado=SQL, modelagem e dbt | Evolução=Contribuir com uma base nova
 etapas_subtitulo: Seis etapas: dos fundamentos, fora do Gov Hub, à contribuição de uma base nova
 etapas_nota: **Comece pelo nível 0 se a engenharia de dados é nova para você.** Ele é opcional e roda no navegador, sem o Gov Hub. A partir do nível 1, conclua o ambiente local antes de executar consultas e coletas. Use data-application-gov-hub; este site apresenta o material de estudo.
 ---
@@ -12,7 +12,7 @@ etapas_nota: **Comece pelo nível 0 se a engenharia de dados é nova para você.
 
 > **Fonte única da trilha.** Edite este arquivo e rode `python3 tools/gen_roadmap.py` em `capacitacao/` para atualizar o catálogo e os arquivos gerados.
 >
-> O público é de profissionais de TI com familiaridade com programação, terminal e Git. O nível 0, opcional, ensina o pipeline de ponta a ponta num cenário fictício, em notebooks, sem o Gov Hub. O nível 1 apresenta os conceitos e a aplicação; o nível 2 prepara o ambiente; os níveis seguintes desenvolvem SQL, pipeline e a contribuição de uma base nova. Consulte os itens de apoio quando precisar. As práticas usam ambiente local e dados públicos ou sintéticos.
+> O público é de profissionais de TI com familiaridade com programação, terminal e Git. O nível 0, opcional, ensina o pipeline de ponta a ponta num cenário fictício, em notebooks, sem o Gov Hub. O nível 1 apresenta os conceitos e a aplicação; o nível 2 prepara o ambiente; o nível 3 traz o dado da fonte ao banco e o orquestra; o nível 4 o transforma com SQL, modelagem e dbt; o nível 5 contribui com uma base nova. Consulte os itens de apoio quando precisar. As práticas usam ambiente local e dados públicos ou sintéticos.
 
 ## Nível 0 · Fundamentos: um pipeline de ponta a ponta
 Etapa: Fundamentos · Ícone: beaker
@@ -52,10 +52,24 @@ Prepare e valide o ambiente da aplicação: requisitos, configuração, serviço
 - [how-to] **Executar o dbt e conferir os dados no banco** — core — `docs/guias/engenharia-dbt-configuracao.md`
 - [how-to] **Rotina local e verificação final** — core — `docs/guias/engenharia-rotina-ambiente.md`
 
-## Nível 3 · Modelagem e construção das camadas de dados
+## Nível 3 · Ingestão e orquestração
+Etapa: Pipeline · Ícone: deploy
+Selo: essencial
+Traga o dado da fonte para o banco com dados reais do PNCP: coleta em Python, gravação sem duplicar, DAG no Airflow e reprocessamento. A transformação do que você gravar vem no nível 4.
+
+- [explanation] **Ingestão: trazer o dado da fonte para o banco** — core — `docs/explicacao/engenharia-ingestao.md`
+- [explanation] **Orquestração: quem roda o quê, quando e em que ordem** — core — `docs/explicacao/engenharia-orquestracao.md`
+- [explanation] **Cargas completas, incrementais e idempotência** — core — `docs/explicacao/engenharia-idempotencia.md`
+- [tutorial] **Prática: coletar dados de uma API com Python** — core — `docs/tutoriais/engenharia-coleta-python.md`
+- [tutorial] **Prática: gravar a coleta em bancos de dados** — core — `docs/tutoriais/engenharia-ingestao-bancos.md`
+- [tutorial] **Prática: orquestrar a coleta com o Airflow** — core — `docs/tutoriais/engenharia-airflow-dag.md`
+- [how-to] **Reprocessamento e mudanças na fonte** — core — `docs/guias/engenharia-reprocessamento.md`
+- [reference] **Fontes e clientes do repositório** — support — `docs/referencia/engenharia-fontes.md`
+
+## Nível 4 · SQL, modelagem de dados e dbt
 Etapa: Dado · Ícone: database
 Selo: essencial
-Construa, com uma base de estudo que imita os contratos do Gov Hub, uma tabela que responde quanto foi contratado e pago: população, especificação, camadas, granularidade, formas de entrega, regras reutilizáveis, histórico e validação.
+Transforme o dado em resposta. Comece em SQL, numa base de estudo simplificada que imita os contratos do Gov Hub: quem entra, camadas, granularidade e forma da entrega. Depois, com dbt, leve da raw à gold as contratações do PNCP que você coletou no nível 3: o que você fez até aqui volta a ser usado. Feche com regras reutilizáveis, histórico e validação.
 
 - [tutorial] **Prática: SQL para decidir quem entra no resultado** — core — `docs/tutoriais/engenharia-sql.md`
 - [tutorial] **Prática: SQL para contar e somar sem enganos** — core — `docs/tutoriais/engenharia-sql-medidas.md`
@@ -63,25 +77,11 @@ Construa, com uma base de estudo que imita os contratos do Gov Hub, uma tabela q
 - [explanation] **Definir as responsabilidades de cada camada** — core — `docs/explicacao/engenharia-camadas.md`
 - [explanation] **Granularidade: o que cada linha representa e o que pode ser somado** — core — `docs/explicacao/engenharia-granularidade.md`
 - [explanation] **Tabela larga, estrela ou snowflake: escolher a forma da entrega** — core — `docs/explicacao/engenharia-arquiteturas-dados.md`
+- [explanation] **Transformação: da raw à gold com SQL versionado** — core — `docs/explicacao/engenharia-transformacao.md`
+- [tutorial] **Prática: transformar com dbt, da raw à gold** — core — `docs/tutoriais/engenharia-dbt-camadas.md`
 - [explanation] **Onde mora cada regra: modelos, macros e reutilização no dbt** — core — `docs/explicacao/engenharia-modelos-reutilizaveis.md`
 - [explanation] **Posição atual e histórico: reconstrução, incremental e snapshot** — core — `docs/explicacao/engenharia-historico.md`
 - [how-to] **Validar e entregar uma camada confiável** — core — `docs/guias/engenharia-entrega-camada.md`
-
-## Nível 4 · Ingestão, orquestração e transformação
-Etapa: Pipeline · Ícone: deploy
-Selo: essencial
-Entenda os três trabalhos de um pipeline e faça cada um com dados reais do PNCP: coleta em Python, gravação no banco sem duplicar, DAG no Airflow, reprocessamento e modelos dbt até a gold.
-
-- [explanation] **Ingestão: trazer o dado da fonte para o banco** — core — `docs/explicacao/engenharia-ingestao.md`
-- [explanation] **Orquestração: quem roda o quê, quando e em que ordem** — core — `docs/explicacao/engenharia-orquestracao.md`
-- [explanation] **Transformação: da raw à gold com SQL versionado** — core — `docs/explicacao/engenharia-transformacao.md`
-- [explanation] **Cargas completas, incrementais e idempotência** — core — `docs/explicacao/engenharia-idempotencia.md`
-- [tutorial] **Prática: coletar dados de uma API com Python** — core — `docs/tutoriais/engenharia-coleta-python.md`
-- [tutorial] **Prática: gravar a coleta em bancos de dados** — core — `docs/tutoriais/engenharia-ingestao-bancos.md`
-- [tutorial] **Prática: orquestrar a coleta com o Airflow** — core — `docs/tutoriais/engenharia-airflow-dag.md`
-- [how-to] **Reprocessamento e mudanças na fonte** — core — `docs/guias/engenharia-reprocessamento.md`
-- [tutorial] **Prática: transformar com dbt, da raw à gold** — core — `docs/tutoriais/engenharia-dbt-camadas.md`
-- [reference] **Fontes e clientes do repositório** — support — `docs/referencia/engenharia-fontes.md`
 - [reference] **Comandos do dia a dia: Airflow, dbt e banco** — support — `docs/referencia/engenharia-comandos.md`
 
 ## Nível 5 · Adicionar uma base nova ao Gov Hub

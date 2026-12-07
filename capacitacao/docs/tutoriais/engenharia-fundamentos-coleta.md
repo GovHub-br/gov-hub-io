@@ -138,7 +138,7 @@ O arquivo guarda, além das viagens, o total que a fonte informou e a hora da co
 
 ## Respostas comentadas
 
-1. Tentar de novo, com espera: o `429` é um `4xx`, mas é temporário, porque a fonte está pedindo calma. A regra "4xx para" vale para pedidos errados, como o `400`. Na [prática de coleta do nível 4](engenharia-coleta-python.md), com a API do PNCP, o `429` é tratado exatamente assim.
+1. Tentar de novo, com espera: o `429` é um `4xx`, mas é temporário, porque a fonte está pedindo calma. A regra "4xx para" vale para pedidos errados, como o `400`. Na [prática de coleta do nível 3](engenharia-coleta-python.md), com a API do PNCP, o `429` é tratado exatamente assim.
 2. Porque a camada bruta é um espelho da fonte. Se a coleta limpasse, ninguém saberia que a API repete registros, e uma limpeza errada não teria como ser desfeita. A transformação remove a repetida, e a conferência da coleta deixa o aviso registrado.
 
 ## Próximos passos

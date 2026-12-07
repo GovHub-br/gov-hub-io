@@ -9,6 +9,7 @@ Todas as práticas deste nível são notebooks. Este guia mostra três formas de
 ## O que você vai aprender
 
 - O que é um notebook e por que ele roda célula por célula.
+- Criar um ambiente virtual, para os pacotes não se misturarem com os do computador.
 - Abrir um notebook no Colab, no VS Code ou no JupyterLab.
 - Ler os três tipos de célula das práticas: observar, fazer e conferir.
 
@@ -25,26 +26,59 @@ Os três caminhos levam ao mesmo resultado. Escolha um.
 | Onde | Para quem | Como |
 |---|---|---|
 | **Google Colab** | Quem não quer instalar nada | Clique em **Abrir no Colab**, no cartão acima, e entre com uma conta Google |
-| **VS Code** | Quem já usa o editor | Baixe o notebook, abra o arquivo e escolha um Python 3.10 ou mais novo quando o editor pedir |
-| **JupyterLab** | Quem prefere rodar no navegador, na própria máquina | Siga os comandos abaixo |
+| **VS Code** | Quem já usa o editor | Crie o ambiente virtual e escolha o `.venv` no notebook |
+| **JupyterLab** | Quem prefere rodar no navegador, na própria máquina | Crie o ambiente virtual e rode `jupyter lab` |
 
-No VS Code, instale antes a extensão **Jupyter**, da Microsoft. Para o JupyterLab, numa pasta com o notebook baixado:
+No Colab não há nada a preparar: ele roda numa máquina temporária do Google. No VS Code e no JupyterLab, crie antes o ambiente virtual.
 
-<!-- explica: Cria um ambiente Python só para este estudo, na pasta .venv, e o ativa: o que você instalar a seguir fica separado do resto da máquina. No Windows, o segundo comando é .venv\Scripts\activate. -->
+## Crie o ambiente virtual
+
+Um **ambiente virtual** é uma pasta com um Python separado, só para estes estudos. Sem ele, cada pacote vai para o Python do computador, onde pode entrar em conflito com outros programas; em alguns sistemas, como o macOS com Homebrew e o Ubuntu recente, o `pip` costuma nem deixar instalar. Você cria **uma vez**, e ele serve para todos os notebooks da trilha.
+
+No macOS e no Linux, num terminal:
+
+<!-- explica: Mostra a versão do Python (precisa ser 3.10 ou mais nova), cria a pasta de estudo, cria dentro dela o ambiente virtual (a pasta .venv), ativa esse ambiente e instala nele o JupyterLab. Depois de ativado, o terminal passa a mostrar (.venv) no começo da linha. -->
 
 ```bash
+python3 --version
+mkdir -p ~/estudo-govhub
+cd ~/estudo-govhub
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install jupyterlab
 ```
 
-<!-- explica: Instala o JupyterLab nesse ambiente e o abre no navegador, mostrando os arquivos da pasta. Clique no notebook para abri-lo. -->
+No Windows, no PowerShell:
+
+<!-- explica: Faz o mesmo no Windows: mostra a versão do Python (3.10 ou mais nova), cria a pasta de estudo e o ambiente virtual, ativa o ambiente e instala nele o JupyterLab. Se o comando py não existir, use python no lugar. -->
+
+```powershell
+py --version
+mkdir $HOME\estudo-govhub
+cd $HOME\estudo-govhub
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install jupyterlab
+```
+
+### Abra o notebook
+
+Baixe o notebook e coloque-o na pasta `estudo-govhub`.
+
+- **JupyterLab:** no mesmo terminal, com o ambiente ativado, rode `jupyter lab` e clique no arquivo.
+- **VS Code:** instale as extensões **Python** e **Jupyter**, da Microsoft. Abra a pasta `estudo-govhub`, abra o notebook, clique em **Select Kernel** (ou **Selecionar Kernel**), no canto superior direito, e escolha **.venv**.
+
+Nas próximas vezes, não crie o ambiente de novo, só ative:
+
+<!-- explica: Entra na pasta de estudo, ativa o ambiente que já existe e abre o JupyterLab. No Windows, a segunda linha é .venv\Scripts\Activate.ps1. -->
 
 ```bash
-pip install jupyterlab
+cd ~/estudo-govhub
+source .venv/bin/activate
 jupyter lab
 ```
 
-Os pacotes que as práticas usam (`duckdb`, `httpx` e `pandas`) são instalados pela primeira célula de cada notebook, em qualquer um dos três caminhos.
+A primeira célula de código de cada notebook confere o ambiente: se ele estiver no Python do computador, a execução **para ali**, com uma mensagem, e nada é instalado. Com o ambiente certo, ela responde `[OK]`, e a célula seguinte instala os pacotes das práticas (`duckdb`, `httpx` e `pandas`).
 
 ## Como as práticas são organizadas
 
@@ -60,7 +94,7 @@ Abaixo de cada "Sua vez" há um **Ver uma resposta**, recolhido. Tente antes de 
 
 ![A parte final do notebook no JupyterLab: a célula Sua vez respondida com value_counts, a saída E05, a célula Confira com o quadro roxo [OK] Isso: E05 teve mais saídas em 01/06 e, abaixo, o botão recolhido Ver uma resposta](../../assets/capturas/engenharia/fundamentos-jupyterlab-sua-vez.png)
 
-Cada notebook começa com a seção **Preparação**. Ela instala os pacotes, carrega os quadros de conferência e cria o cenário. A célula do cenário fica recolhida: ela gera os dados e liga uma **API de mentira** dentro do próprio notebook, que se comporta como uma API de verdade. Você não precisa ler esse código para seguir.
+Cada notebook começa com **Antes de rodar**, que confere o ambiente, e **Preparação**. A Preparação instala os pacotes, carrega os quadros de conferência e cria o cenário. A célula do cenário fica recolhida: ela gera os dados e liga uma **API de mentira** dentro do próprio notebook, que se comporta como uma API de verdade. Você não precisa ler esse código para seguir.
 
 ## Passo a passo no notebook
 
@@ -92,6 +126,10 @@ Cada notebook começa com a seção **Preparação**. Ela instala os pacotes, ca
 
 | O que aparece | Por quê | O que fazer |
 |---|---|---|
+| `RuntimeError: Este é o Python global da sua máquina` | O notebook não está usando o ambiente virtual | Feche-o, ative o ambiente e abra com `jupyter lab`; no VS Code, troque o kernel para `.venv` |
+| `RuntimeError: ... precisa do Python 3.10 ou mais novo` | O ambiente foi criado com um Python antigo | Instale um Python mais novo, apague a pasta `.venv` e crie o ambiente com ele, por exemplo `python3.12 -m venv .venv` |
+| `ensurepip is not available`, ao criar o ambiente | Ubuntu e Debian não trazem essa parte do Python | Rode `sudo apt install python3-venv`, apague a pasta `.venv` e crie de novo |
+| `running scripts is disabled`, ao ativar no Windows | O PowerShell bloqueia o arquivo de ativação | Rode `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` e ative de novo |
 | `ModuleNotFoundError: No module named 'duckdb'` | A célula `%pip install` não rodou, ou rodou em outro Python | Rode a primeira célula da Preparação; no VS Code, confira o Python escolhido |
 | `NameError: name 'API' is not defined` | Uma célula rodou antes da Preparação | Rode o notebook de cima para baixo; no menu, **Run All** ou **Executar tudo** |
 | `[AVISO]` **Ainda sem resposta**, na Confira | A célula Sua vez ainda tem `None` | Complete a célula Sua vez, rode-a e rode a Confira de novo |

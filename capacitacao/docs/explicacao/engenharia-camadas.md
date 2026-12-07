@@ -66,7 +66,8 @@ from estudo_modelagem.raw_unidades_gestoras;
 ```sql
 select id, valor_global, data_assinatura, dt_ingest
 from estudo_modelagem.bronze_contratos
-order by id;
+order by id
+limit 6;
 ```
 
 ```text
@@ -76,11 +77,27 @@ order by id;
  102 |     45500.50 | 2026-02-03      | 2026-10-01 11:00:00+00
  103 |     80000.00 |                 | 2026-10-01 11:00:00+00
  104 |     15000.00 | 2025-04-10      | 2026-10-01 11:00:00+00
+ 105 |    419600.75 | 2025-12-11      | 2026-10-01 11:00:00+00
+ 106 |    463900.50 | 2026-05-04      | 2026-10-01 11:00:00+00
 ```
 
-Leia assim: quatro linhas na raw, quatro na bronze. O valor virou número e a data virou data. O `dt_ingest` ganhou fuso: a bronze declara que `08:00:00` era horário de Brasília (`|| '-03:00'`), e o PostgreSQL da aplicação, que usa UTC, mostra o mesmo instante como `11:00:00+00`.
+Confira as duas camadas inteiras, e não só as primeiras linhas:
 
-Repare no contrato 103: a raw tinha `15/03/2026` e a bronze tem nulo. O `case` só aceita `aaaa-mm-dd` e, sem `else`, devolve nulo **sem avisar**. O modelo real `bronze/contratos.sql` faz o mesmo, para não interromper a carga por uma data mal formatada. É uma escolha razoável desde que alguém fique sabendo, por exemplo com um teste que compare as datas nulas da bronze com as da raw.
+```sql
+select (select count(*) from estudo_modelagem.raw_contratos) as linhas_na_raw,
+       (select count(*) from estudo_modelagem.bronze_contratos) as linhas_na_bronze,
+       (select count(*) from estudo_modelagem.bronze_contratos where data_assinatura is null) as sem_data;
+```
+
+```text
+ linhas_na_raw | linhas_na_bronze | sem_data
+---------------+------------------+----------
+           160 |              160 |        6
+```
+
+Leia assim: 160 linhas na raw, 160 na bronze. O valor virou número e a data virou data. O `dt_ingest` ganhou fuso: a bronze declara que `08:00:00` era horário de Brasília (`|| '-03:00'`), e o PostgreSQL da aplicação, que usa UTC, mostra o mesmo instante como `11:00:00+00`.
+
+Repare no contrato 103: a raw tinha `15/03/2026` e a bronze tem nulo. O `case` só aceita `aaaa-mm-dd` e, sem `else`, devolve nulo **sem avisar**. O modelo real `bronze/contratos.sql` faz o mesmo, para não interromper a carga por uma data mal formatada. Aconteceu com 6 contratos, os mesmos 6 que a contagem mostrou. É uma escolha razoável desde que alguém fique sabendo, por exemplo com um teste que compare as datas nulas da bronze com as da raw.
 
 ### Silver: relacionar e decidir o que vale
 
@@ -102,7 +119,8 @@ where c.situacao = 'Ativo';
 ```sql
 select contrato_id, ne, emissao, despesas_pagas
 from estudo_modelagem.silver_contratos_empenhos
-order by contrato_id, ne;
+order by contrato_id, ne
+limit 6;
 ```
 
 ```text
@@ -112,9 +130,11 @@ order by contrato_id, ne;
  101         | 2026NE000102 | 2026-05-12 |       20000.00
  102         | 2026NE000201 | 2026-03-05 |       45500.50
  103         |              |            |
+ 105         | 2025NE001001 | 2025-12-16 |       19581.00
+ 105         | 2026NE001001 | 2026-06-16 |      156465.00
 ```
 
-Leia assim: a silver tem **uma linha por contrato e empenho associado**; o 103, sem empenho, aparece uma vez com o lado do empenho nulo. Ficaram de fora o empenho 2026NE000900, que não tem contrato, e o contrato 104, que é inativo: a silver de estudo repete o filtro `situacao = 'Ativo'` do modelo real `contratos_empenhos`. Guarde esse detalhe para a aula de entrega.
+Leia assim: a silver tem **uma linha por contrato e empenho associado**; o 103, sem empenho, aparece uma vez com o lado do empenho nulo. Ficaram de fora os empenhos sem contrato, como o 2026NE000900, e os contratos inativos, como o 104: a silver de estudo repete o filtro `situacao = 'Ativo'` do modelo real `contratos_empenhos`. Guarde esse detalhe para a aula de entrega.
 
 ### Gold: entregar a resposta
 
@@ -141,16 +161,19 @@ left join estudo_modelagem.bronze_unidades_gestoras as u on u.codigo = c.codigo_
 ```sql
 select contrato_id, situacao, unidade, valor_global, despesas_pagas, pendente_baixa
 from estudo_modelagem.gold_contratos_resumo
-order by contrato_id;
+order by contrato_id
+limit 6;
 ```
 
 ```text
- contrato_id | situacao |                unidade                | valor_global | despesas_pagas | pendente_baixa
--------------+----------+---------------------------------------+--------------+----------------+----------------
- 101         | Ativo    | 990001 - Coordenação de Administração |    120000.00 |       50000.00 | Não
- 102         | Ativo    | 990001 - Coordenação de Administração |     45500.50 |       45500.50 | Sim
- 103         | Ativo    | 990009 - unidade não cadastrada       |     80000.00 |                | Não
- 104         | Inativo  | 990002 - Coordenação de Pesquisa      |     15000.00 |                | Não
+ contrato_id | situacao |                     unidade                     | valor_global | despesas_pagas | pendente_baixa
+-------------+----------+-------------------------------------------------+--------------+----------------+----------------
+ 101         | Ativo    | 990001 - Coordenação de Administração           |    120000.00 |       50000.00 | Não
+ 102         | Ativo    | 990001 - Coordenação de Administração           |     45500.50 |       45500.50 | Sim
+ 103         | Ativo    | 990009 - unidade não cadastrada                 |     80000.00 |                | Não
+ 104         | Inativo  | 990002 - Coordenação de Pesquisa                |     15000.00 |                | Não
+ 105         | Ativo    | 990005 - Coordenação de Tecnologia - Polo Norte |    419600.75 |      176046.00 | Não
+ 106         | Ativo    | 990031 - Coordenação de Planejamento - Polo Sul |    463900.50 |      463900.50 | Sim
 ```
 
 Leia assim: uma linha por contrato, como a especificação pede. A CTE soma os pagamentos **antes** de juntar ao contrato, o mesmo desenho do `contratos_resumo` real; a aula de [granularidade](engenharia-granularidade.md) explica por quê. O `coalesce` aparece do jeito certo: para **exibir** a unidade que falta, sem esconder que ela falta. A regra de `pendente_baixa` copia a do modelo real.

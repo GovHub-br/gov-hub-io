@@ -8,7 +8,7 @@ A DAG `pncp_contratos_ingest_dag`: coleta os contratos do órgão no PNCP, grava
 
 ![A DAG de contratos em três tarefas: coletar, gravar e conferir. A coleta lê o CNPJ do órgão na Variable airflow_variables e o período dos parâmetros da execução, chama o cliente do PNCP, e marca cada registro com dt_ingest em hora de Brasília. A gravação faz upsert pela chave numeroControlePNCP em pncp.contratos. A conferência compara quantos registros foram enviados com quantos a tabela guarda daquela carga e falha se forem diferentes. Se a configuração do órgão estiver ausente, a coleta falha na hora, sem novas tentativas.](../../assets/diagramas/engenharia-base-nova-dag.png)
 
-Na [prática do Airflow](engenharia-airflow-dag.md), do nível 4, você escreveu uma DAG de estudo. Esta é a versão para entrar no repositório: lê a configuração das mesmas Variables das outras DAGs, aceita um período explícito para recargas e deixa o horário para a configuração.
+Na [prática do Airflow](engenharia-airflow-dag.md), do nível 3, você escreveu uma DAG de estudo. Esta é a versão para entrar no repositório: lê a configuração das mesmas Variables das outras DAGs, aceita um período explícito para recargas e deixa o horário para a configuração.
 
 ## O que você vai aprender
 
@@ -348,9 +348,9 @@ select count(*) as linhas, count(distinct numerocontrolepncp) as chaves, count(d
      30 |     30 |      1
 ```
 
-Trinta linhas, trinta chaves, uma carga: nenhum contrato foi gravado duas vezes. É a mesma conferência da [prática do Airflow](engenharia-airflow-dag.md), do nível 4, agora sobre a raw de verdade. Falta o teste que importa: repita **de novo** o `airflow dags test` do passo 5, volte ao DBeaver e rode a mesma consulta. O resultado não muda, `30 | 30 | 1`. O que muda está na aba **Data** (aperte **F5**): o `dt_ingest` das linhas passou a ser o da última carga.
+Trinta linhas, trinta chaves, uma carga: nenhum contrato foi gravado duas vezes. É a mesma conferência da [prática do Airflow](engenharia-airflow-dag.md), do nível 3, agora sobre a raw de verdade. Falta o teste que importa: repita **de novo** o `airflow dags test` do passo 5, volte ao DBeaver e rode a mesma consulta. O resultado não muda, `30 | 30 | 1`. O que muda está na aba **Data** (aperte **F5**): o `dt_ingest` das linhas passou a ser o da última carga.
 
-Por isso `cargas` segue em 1: a segunda carga encontrou as mesmas chaves e atualizou as linhas, em vez de acrescentar outras. É a [idempotência do nível 4](../explicacao/engenharia-idempotencia.md) na prática. Para um retrato do que a carga trouxe, conte os contratos por tipo de instrumento, categoria do processo e tipo de pessoa do fornecedor:
+Por isso `cargas` segue em 1: a segunda carga encontrou as mesmas chaves e atualizou as linhas, em vez de acrescentar outras. É a [idempotência do nível 3](../explicacao/engenharia-idempotencia.md) na prática. Para um retrato do que a carga trouxe, conte os contratos por tipo de instrumento, categoria do processo e tipo de pessoa do fornecedor:
 
 ```sql
 select tipocontrato__nome, categoriaprocesso__nome, tipopessoa, count(*) from pncp.contratos group by 1,2,3 order by 1,2;

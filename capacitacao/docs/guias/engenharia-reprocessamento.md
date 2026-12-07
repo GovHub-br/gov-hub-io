@@ -53,7 +53,11 @@ A mesma entrada mantém o estado final, as correções têm destino conhecido e 
 
 Se a fonte substituir `valor` por `valor_total`, o programa que procura `valor` pode parar de funcionar. Se mantiver o nome, mas passar de reais para centavos, o código pode continuar executando e produzir um número errado. Por isso, conferir o significado é tão importante quanto conferir o nome e o tipo.
 
+## O que vem no nível 4
+
+Até aqui, o dado saiu da fonte, chegou à raw e a carga pode ser repetida sem duplicar. Falta transformá-lo numa resposta. O nível 4 começa com SQL numa base de estudo e volta aos dados que você coletou quando chega ao dbt. Por isso, não apague a tabela `formacao.pncp_contratacoes`.
+
 ## Veja também
 
 - [Prática: orquestrar a coleta com o Airflow](../tutoriais/engenharia-airflow-dag.md)
-- [Prática: transformar com dbt, da raw à gold](../tutoriais/engenharia-dbt-camadas.md)
+- [Prática: SQL para decidir quem entra no resultado](../tutoriais/engenharia-sql.md), a primeira aula do nível 4

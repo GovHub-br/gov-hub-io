@@ -54,7 +54,10 @@ left join estudo_modelagem.bronze_contratos as c on c.id = e.contrato_id;
 ```
 
 ```sql
-select * from estudo_modelagem.fato_pagamento order by ne;
+select *
+from estudo_modelagem.fato_pagamento
+where ne in ('2025NE000401', '2026NE000101', '2026NE000102', '2026NE000201', '2026NE000900')
+order by ne;
 ```
 
 ```text
@@ -67,7 +70,22 @@ select * from estudo_modelagem.fato_pagamento order by ne;
  2026NE000900 |             |           | 2026-04-18 |    7250.00
 ```
 
-Leia assim: cinco pagamentos, cinco linhas. Nenhum foi perdido: o empenho sem contrato está no fato, com as chaves das dimensões vazias. Em estrelas de produção, é comum trocar esse vazio por uma linha especial na dimensão, como "contrato não associado", para que filtros e agrupamentos mostrem o caso com um nome.
+São os cinco empenhos de referência. Agora conte o fato inteiro:
+
+```sql
+select count(*) as pagamentos,
+       count(contrato_id) as com_contrato,
+       sum(valor_pago) as pago
+from estudo_modelagem.fato_pagamento;
+```
+
+```text
+ pagamentos | com_contrato |    pago
+------------+--------------+-------------
+        300 |          288 | 20909182.25
+```
+
+Leia assim: 300 empenhos na entrada, 300 linhas no fato. Nenhum foi perdido: os 12 sem contrato, como o 2026NE000900, estão no fato com as chaves das dimensões vazias. Em estrelas de produção, é comum trocar esse vazio por uma linha especial na dimensão, como "contrato não associado", para que filtros e agrupamentos mostrem o caso com um nome.
 
 Agora a pergunta da semana seguinte:
 
@@ -80,15 +98,20 @@ order by 1;
 ```
 
 ```text
-    mes     |   pago
-------------+----------
- 2026-02-01 | 30000.00
- 2026-03-01 | 45500.50
- 2026-04-01 |  7250.00
- 2026-05-01 | 20000.00
+    mes     |    pago
+------------+------------
+ 2026-01-01 |  711101.50
+ 2026-02-01 |  898672.00
+ 2026-03-01 | 1234016.25
+ 2026-04-01 | 1234084.75
+ 2026-05-01 | 1811205.50
+ 2026-06-01 | 2360210.25
+ 2026-07-01 | 2312405.00
+ 2026-08-01 | 2645801.00
+ 2026-09-01 | 3458130.25
 ```
 
-E qualquer combinação de dimensões, sem modelo novo. Pago por unidade e situação do contrato:
+E qualquer combinação de dimensões, sem modelo novo. Pago por unidade e situação do contrato, em três unidades de referência e nos empenhos sem contrato:
 
 ```sql
 select coalesce(u.nome, 'sem unidade') as unidade,
@@ -97,16 +120,20 @@ select coalesce(u.nome, 'sem unidade') as unidade,
 from estudo_modelagem.fato_pagamento as f
 left join estudo_modelagem.dim_contrato as c on c.contrato_id = f.contrato_id
 left join estudo_modelagem.dim_unidade_gestora as u on u.codigo_ug = f.codigo_ug
+where f.codigo_ug in ('990001', '990002', '990009')
+   or f.codigo_ug is null
 group by 1, 2
 order by 1, 2;
 ```
 
 ```text
-           unidade            |   situacao   |   pago
-------------------------------+--------------+----------
- Coordenação de Administração | Ativo        | 95500.50
- Coordenação de Pesquisa      | Inativo      | 15000.00
- sem unidade                  | sem contrato |  7250.00
+           unidade            |   situacao   |    pago
+------------------------------+--------------+------------
+ Coordenação de Administração | Ativo        |  788806.00
+ Coordenação de Administração | Inativo      |   81493.00
+ Coordenação de Pesquisa      | Inativo      | 1051818.50
+ sem unidade                  | Ativo        |  585547.50
+ sem unidade                  | sem contrato |   98550.00
 ```
 
 Compare com a tabela larga:
@@ -114,19 +141,20 @@ Compare com a tabela larga:
 ```sql
 select unidade, sum(despesas_pagas) as pago
 from estudo_modelagem.gold_contratos_resumo
+where left(unidade, 6) in ('990001', '990002', '990009')
 group by unidade
 order by unidade;
 ```
 
 ```text
                 unidade                |   pago
----------------------------------------+----------
- 990001 - Coordenação de Administração | 95500.50
+---------------------------------------+-----------
+ 990001 - Coordenação de Administração | 788806.00
  990002 - Coordenação de Pesquisa      |
- 990009 - unidade não cadastrada       |
+ 990009 - unidade não cadastrada       | 585547.50
 ```
 
-A tabela larga respondeu "por unidade" porque a unidade é uma coluna dela, mas herdou as decisões que tomou para a sua pergunta. O pagamento do contrato inativo não está nela, e o empenho sem contrato nunca esteve. O fato, na granularidade do pagamento, guarda os 117.750,50 completos; cada pergunta escolhe o que filtrar.
+A tabela larga respondeu "por unidade" porque a unidade é uma coluna dela, mas herdou as decisões que tomou para a sua pergunta. Os pagamentos de contratos inativos não estão nela, e os empenhos sem contrato nunca estiveram. O fato, na granularidade do pagamento, guarda os 20.909.182,25 completos; cada pergunta escolhe o que filtrar.
 
 ## A snowflake: dimensões que apontam para dimensões
 
@@ -195,4 +223,4 @@ O projeto não tem, na revisão atual, uma estrela formal com tabelas `fato_` e 
 ## Veja também
 
 - [Granularidade: o que cada linha representa e o que pode ser somado](engenharia-granularidade.md)
-- [Onde mora cada regra: modelos, macros e reutilização no dbt](engenharia-modelos-reutilizaveis.md)
+- [Transformação: da raw à gold com SQL versionado](engenharia-transformacao.md)

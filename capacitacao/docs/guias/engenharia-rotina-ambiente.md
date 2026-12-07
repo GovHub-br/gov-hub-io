@@ -64,4 +64,4 @@ Guarde uma anotação curta com revisão, verificações e eventuais limitaçõe
 ## Veja também
 
 - [Executar o dbt e conferir os dados no banco](engenharia-dbt-configuracao.md)
-- [Prática: SQL para decidir quem entra no resultado](../tutoriais/engenharia-sql.md)
+- [Ingestão: trazer o dado da fonte para o banco](../explicacao/engenharia-ingestao.md)

@@ -2,7 +2,7 @@
 
 > Tipo: **Referência**
 
-Comandos usados nas práticas deste nível, para a aplicação `data-application-gov-hub` rodando localmente. Salvo indicação, rode-os na raiz do repositório.
+Comandos usados nas práticas dos níveis 3 e 4, para a aplicação `data-application-gov-hub` rodando localmente. Salvo indicação, rode-os na raiz do repositório.
 
 ## Ambiente
 
