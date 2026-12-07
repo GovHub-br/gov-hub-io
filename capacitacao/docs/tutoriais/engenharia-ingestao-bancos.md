@@ -20,7 +20,7 @@ No fim, você saberá por que o repositório tem um cliente próprio para gravar
 ## Antes de começar
 
 - Termine a [prática de coleta](engenharia-coleta-python.md): ela deixa o arquivo `notebooks/pncp_dispensas_2026_06.json`.
-- Use o mesmo notebook, no Jupyter da aplicação. Instale os pacotes desta prática:
+- Use o mesmo notebook, no Jupyter da aplicação (fora do Docker, no mesmo ambiente virtual da prática anterior). Instale os pacotes desta prática:
 
   ```python
   %pip install psycopg2-binary pandas "sqlalchemy>=2.0.36"
@@ -204,7 +204,7 @@ Rode o `insert_data` uma segunda vez: continua 61. Sem você escrever SQL, ele:
 | Achatou os objetos e as listas | `orgaoEntidade.cnpj` vira `orgaoentidade__cnpj`; listas viram texto |
 | Fez upsert | `on conflict (numeroControlePNCP) do update` |
 
-E deixou uma marca: os 8 valores homologados ausentes ficaram gravados como o **texto `'NaN'`**, não como nulo. O `json_normalize` transforma `None` em `NaN`, e o `NaN` vira texto na coluna `TEXT`. Quem trata isso é a bronze, na prática de dbt. Por enquanto, guarde o número: **8**.
+E deixou uma marca: os 8 valores homologados ausentes ficaram gravados como o **texto `'NaN'`**, não como nulo. O `json_normalize` transforma `None` em `NaN`, e o `NaN` vira texto na coluna `TEXT`. Quem trata isso é a bronze, na prática de dbt, no nível 4. Por enquanto, guarde o número: **8**.
 
 Saia do Python com `exit()`.
 
@@ -261,7 +261,7 @@ union all select 'cliente', count(*) from formacao.pncp_cliente;
 - O `insert_data` do repositório encapsula essas regras, e por isso as DAGs o usam.
 - Trocar de banco muda a conexão, não o raciocínio.
 
-As tabelas `pncp_psycopg`, `pncp_pandas` e `pncp_cliente` foram só para comparar. Na próxima prática, a DAG vai gravar a tabela que segue para o dbt: `formacao.pncp_contratacoes`.
+As tabelas `pncp_psycopg`, `pncp_pandas` e `pncp_cliente` foram só para comparar. Na próxima prática, a DAG vai gravar a tabela que, no nível 4, segue para o dbt: `formacao.pncp_contratacoes`.
 
 ## Próximos passos
 

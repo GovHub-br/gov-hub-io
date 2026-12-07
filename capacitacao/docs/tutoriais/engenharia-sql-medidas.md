@@ -8,7 +8,7 @@ Na [primeira parte da prática](engenharia-sql.md), você criou a base de estudo
 
 São contas simples, e é por isso que os erros passam. Um `count` que conta uma linha que não existe, um nulo transformado em zero, uma divisão que descarta os decimais e uma junção que soma o mesmo valor duas vezes produzem números plausíveis, que ninguém questiona no painel.
 
-![Três versões da mesma pergunta, quantos empenhos de 2026 cada contrato ativo teve. Com o filtro de data no where, o contrato 103 some do resultado. Com o filtro no on e count(*), o 103 volta, mas aparece com 1 empenho, embora não tenha nenhum. Com o filtro no on e count(e.ne), o 103 aparece com 0, a resposta certa. Os contratos 101 e 102 têm 2 e 1 empenhos nas três versões.](../../assets/diagramas/engenharia-sql-contagem.png)
+![Três versões da mesma pergunta, quantos empenhos de 2026 cada contrato ativo teve, vistas em três contratos de referência. Com o filtro de data no where, o contrato 103 some do resultado. Com o filtro no on e count(*), o 103 volta, mas aparece com 1 empenho, embora não tenha nenhum. Com o filtro no on e count(e.ne), o 103 aparece com 0, a resposta certa. Os contratos 101 e 102 têm 2 e 1 empenhos nas três versões.](../../assets/diagramas/engenharia-sql-contagem.png)
 
 ## O que você vai aprender
 
@@ -33,7 +33,8 @@ left join estudo_modelagem.raw_empenhos as e on e.contrato_id = c.id
 where c.situacao = 'Ativo'
   and e.emissao >= '2026-01-01'
 group by c.id
-order by c.id;
+order by c.id
+limit 4;
 ```
 
 ```text
@@ -41,6 +42,8 @@ order by c.id;
 -----+---------------
  101 |             2
  102 |             1
+ 105 |             1
+ 106 |             1
 ```
 
 O 103 sumiu pelo mesmo motivo do último passo da primeira parte: sem empenho, `e.emissao` é nulo e a comparação de data não é verdadeira. A resposta certa para ele seria **zero**, não a ausência da linha.
@@ -55,7 +58,8 @@ left join estudo_modelagem.raw_empenhos as e
       and e.emissao >= '2026-01-01'
 where c.situacao = 'Ativo'
 group by c.id
-order by c.id;
+order by c.id
+limit 4;
 ```
 
 ```text
@@ -64,6 +68,7 @@ order by c.id;
  101 |             2
  102 |             1
  103 |             1
+ 105 |             1
 ```
 
 O 103 voltou, mas com **1** empenho, quando não tem nenhum.
@@ -80,7 +85,8 @@ left join estudo_modelagem.raw_empenhos as e
       and e.emissao >= '2026-01-01'
 where c.situacao = 'Ativo'
 group by c.id
-order by c.id;
+order by c.id
+limit 4;
 ```
 
 ```text
@@ -89,6 +95,7 @@ order by c.id;
  101 |             2
  102 |             1
  103 |             0
+ 105 |             1
 ```
 
 Agora sim. Resumo dos dois passos:
@@ -122,15 +129,17 @@ from estudo_modelagem.raw_contratos as c
 left join empenhos as e on e.contrato_id = c.id
 where c.situacao = 'Ativo'
 group by c.id
-order by c.id;
+order by c.id
+limit 4;
 ```
 
 ```text
- id  |   pago   | pago_com_coalesce
------+----------+-------------------
- 101 | 50000.00 |          50000.00
- 102 | 45500.50 |          45500.50
- 103 |          |                 0
+ id  |   pago    | pago_com_coalesce
+-----+-----------+-------------------
+ 101 |  50000.00 |          50000.00
+ 102 |  45500.50 |          45500.50
+ 103 |           |                 0
+ 105 | 176046.00 |         176046.00
 ```
 
 A soma de nenhuma linha é nula. Para o 103, o nulo diz uma coisa verdadeira: **não há empenho associado**. O `coalesce(..., 0)` troca isso por "foi pago zero", o que é outra afirmação. Pode ser que o contrato tenha pagamentos que a associação com empenhos não encontrou.
@@ -171,15 +180,17 @@ select c.id, c.valor_global, p.pago,
        round(100 * p.pago / nullif(c.valor_global, 0), 2) as percentual_pago
 from contratos as c
 left join pagos as p on p.contrato_id = c.id
-order by c.id;
+order by c.id
+limit 4;
 ```
 
 ```text
- id  | valor_global |   pago   | percentual_pago
------+--------------+----------+-----------------
- 101 |    120000.00 | 50000.00 |           41.67
- 102 |     45500.50 | 45500.50 |          100.00
- 103 |     80000.00 |          |
+ id  | valor_global |   pago    | percentual_pago
+-----+--------------+-----------+-----------------
+ 101 |    120000.00 |  50000.00 |           41.67
+ 102 |     45500.50 |  45500.50 |          100.00
+ 103 |     80000.00 |           |
+ 105 |    419600.75 | 176046.00 |           41.96
 ```
 
 Um contrato com valor global zero teria percentual nulo, e não um erro nem um falso zero. Repare também na organização da consulta: cada CTE (`contratos`, `empenhos`, `pagos`) faz **uma** coisa, e o `select` final só junta. Fica mais fácil revisar a regra, que é o principal ganho das CTEs. Elas não deixam a consulta mais rápida por si só.
@@ -204,17 +215,32 @@ left join estudo_modelagem.raw_empenhos as e on e.contrato_id = c.id;
 ```text
  linhas | contratos | soma_valor_global
 --------+-----------+-------------------
-      4 |         3 |         365500.50
+    245 |       124 |       62310479.25
 ```
 
-São **3 contratos, mas 4 linhas**. Essa diferença é o sinal de alarme. O valor certo é 245.500,50 (120.000,00 + 45.500,50 + 80.000,00). Liste as linhas para ver de onde vem a diferença:
+São **124 contratos, mas 245 linhas**. Essa diferença é o sinal de alarme. A soma feita direto na tabela de contratos, sem junção, dá o valor certo:
+
+```sql
+select sum(cast(replace(replace(valor_global, '.', ''), ',', '.') as numeric(15, 2))) as valor_certo
+from estudo_modelagem.raw_contratos
+where situacao = 'Ativo';
+```
+
+```text
+ valor_certo
+-------------
+ 31714939.50
+```
+
+A junção quase dobrou o total. Liste as primeiras linhas para ver de onde vem a diferença:
 
 ```sql
 select c.id, e.ne, c.valor_global
 from estudo_modelagem.raw_contratos as c
 left join estudo_modelagem.raw_empenhos as e on e.contrato_id = c.id
 where c.situacao = 'Ativo'
-order by c.id, e.ne;
+order by c.id, e.ne
+limit 5;
 ```
 
 ```text
@@ -224,11 +250,26 @@ order by c.id, e.ne;
  101 | 2026NE000102 | 120.000,00
  102 | 2026NE000201 | 45.500,50
  103 |              | 80.000,00
+ 105 | 2025NE001001 | 419.600,75
 ```
 
-O contrato 101 tem dois empenhos, então aparece em duas linhas, e o valor global dele foi copiado para as duas. A soma contou 120.000,00 duas vezes. O JOIN não está errado para listar empenhos; errado é somar, depois dele, uma medida que pertence ao contrato.
+O contrato 101 tem dois empenhos, então aparece em duas linhas, e o valor global dele foi copiado para as duas. A soma contou 120.000,00 duas vezes, e fez o mesmo com todos os contratos que têm mais de um empenho. O JOIN não está errado para listar empenhos; errado é somar, depois dele, uma medida que pertence ao contrato.
 
-Não tente consertar com `distinct`. `sum(distinct c.valor_global)` daria o número certo aqui por coincidência, mas, se dois contratos tivessem o mesmo valor, um deles sumiria da soma. A correção de verdade (agregar cada medida no nível ao qual ela pertence) é o assunto da aula de [granularidade](../explicacao/engenharia-granularidade.md). Por enquanto, guarde o teste: **compare `count(*)` com `count(distinct chave)` sempre que juntar tabelas antes de somar.**
+Não tente consertar com `distinct`. Ele soma cada **valor** uma vez, e não cada contrato:
+
+```sql
+select sum(distinct cast(replace(replace(valor_global, '.', ''), ',', '.') as numeric(15, 2))) as soma_com_distinct
+from estudo_modelagem.raw_contratos
+where situacao = 'Ativo';
+```
+
+```text
+ soma_com_distinct
+-------------------
+       31554939.50
+```
+
+São 160.000,00 a menos que o certo: três contratos ativos têm o mesmo valor, 80.000,00 (um deles é o 103), e só um entrou na soma. A correção de verdade (agregar cada medida no nível ao qual ela pertence) é o assunto da aula de [granularidade](../explicacao/engenharia-granularidade.md). Por enquanto, guarde o teste: **compare `count(*)` com `count(distinct chave)` sempre que juntar tabelas antes de somar.**
 
 ## O que você viu
 
@@ -236,7 +277,7 @@ Não tente consertar com `distinct`. `sum(distinct c.valor_global)` daria o núm
 - Um `count(*)` que contou um empenho que não existe.
 - Um nulo que significa "não há empenho associado", e não "pago zero".
 - Uma divisão que perde os decimais e outra que interrompe a consulta.
-- Uma junção que multiplica o valor do contrato e infla a soma em 120.000,00.
+- Uma junção que multiplica o valor do contrato e quase dobra a soma dos ativos.
 
 ## No código do Gov Hub: uma comparação com nulo que vira "Não"
 

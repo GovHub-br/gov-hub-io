@@ -104,7 +104,7 @@ Cada resposta vira uma decisão de código:
 
 ## Passo 3: preencher a ficha da fonte
 
-Olhe os registros com os olhos de quem vai modelar: conte valores distintos da chave, veja os valores de cada campo categórico, procure nulos e extremos. Um script curto em Python sobre `contratos_ipea.json` basta, como na [prática de coleta](../tutoriais/engenharia-coleta-python.md) do nível 4. A ficha resume o que importa para as próximas aulas:
+Olhe os registros com os olhos de quem vai modelar: conte valores distintos da chave, veja os valores de cada campo categórico, procure nulos e extremos. Um script curto em Python sobre `contratos_ipea.json` basta, como na [prática de coleta](../tutoriais/engenharia-coleta-python.md) do nível 3. A ficha resume o que importa para as próximas aulas:
 
 | Item | Contratos do PNCP (Ipea, 1º semestre de 2026) |
 |---|---|
@@ -124,7 +124,7 @@ Três itens da ficha mudam o projeto da base:
 
 ## Passo 4: escrever a especificação
 
-É a mesma especificação do nível 3, agora para a base nova:
+É a mesma especificação do nível 4, agora para a base nova:
 
 | Item | Decisão |
 |---|---|

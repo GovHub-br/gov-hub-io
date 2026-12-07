@@ -221,5 +221,6 @@ A verificação `if not itens: raise ValueError(...)` transforma esse silêncio 
 
 ## Próximos passos
 
-- [Prática: transformar com dbt, da raw à gold](engenharia-dbt-camadas.md)
+- [Reprocessamento e mudanças na fonte](../guias/engenharia-reprocessamento.md)
+- [Comandos do dia a dia: Airflow, dbt e banco](../referencia/engenharia-comandos.md), para consultar quando precisar
 - [Orquestração: quem roda o quê, quando e em que ordem](../explicacao/engenharia-orquestracao.md)

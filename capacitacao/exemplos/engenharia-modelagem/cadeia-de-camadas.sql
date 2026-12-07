@@ -1,4 +1,4 @@
--- Cadeia de camadas da base de estudo do nível 3 (aula "Definir as responsabilidades de cada camada").
+-- Cadeia de camadas da base de estudo do nível 4 (aula "Definir as responsabilidades de cada camada").
 -- Pré-requisito: base-de-estudo.sql já executado.
 --
 -- Cada visão imita um modelo dbt real da aplicação, em airflow_lappis/dags/dbt/ipea/models/contratos_dbt/:
@@ -75,4 +75,5 @@ left join estudo_modelagem.bronze_unidades_gestoras as u on u.codigo = c.codigo_
 
 select contrato_id, situacao, valor_global, despesas_pagas, pendente_baixa
 from estudo_modelagem.gold_contratos_resumo
-order by contrato_id;
+order by contrato_id
+limit 6;

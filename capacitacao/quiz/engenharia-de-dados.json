@@ -155,7 +155,7 @@
       "correta": 2
     },
     "explicacao/engenharia-granularidade": {
-      "pergunta": "Juntar contratos e empenhos e somar valor_global dá 365.500,50, mas os contratos somam 245.500,50. Qual é a correção?",
+      "pergunta": "Juntar contratos e empenhos e somar valor_global dá 62.310.479,25, mas os contratos somam 31.714.939,50. Qual é a correção?",
       "opcoes": [
         "Usar sum(distinct valor_global)",
         "Somar os empenhos por contrato antes de juntar, e somar valor_global na granularidade do contrato",
@@ -182,9 +182,9 @@
       "correta": 1
     },
     "guias/engenharia-entrega-camada": {
-      "pergunta": "A gold soma 110.500,50 pagos e a bronze de empenhos soma 117.750,50. Quando essa diferença é aceitável?",
+      "pergunta": "A gold soma 20.810.632,25 pagos e a bronze de empenhos soma 20.909.182,25. Quando essa diferença é aceitável?",
       "opcoes": [
-        "Quando cada parcela tem explicação prevista na especificação, como os 7.250,00 de um empenho sem contrato",
+        "Quando cada parcela tem explicação prevista na especificação, como os 98.550,00 de empenhos sem contrato",
         "Nunca: a gold e a entrada precisam ter o mesmo total",
         "Sempre que todos os testes do dbt passam"
       ],

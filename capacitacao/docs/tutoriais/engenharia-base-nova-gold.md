@@ -8,7 +8,7 @@ A gold `pncp_contratos_resumo_mensal`, a tabela que responde à pergunta da [iss
 
 ![A gold agrega a silver por órgão, mês de assinatura e tipo de instrumento, e tem quatorze linhas para os trinta instrumentos. Dois testes singulares a conferem: um garante uma linha por grão, e outro compara a quantidade e o valor total da gold com os da bronze. Se a silver perder linhas, como com um inner join, o teste de unicidade continua verde e a reconciliação reprova, com trinta instrumentos e dois milhões na bronze contra cinco e doze mil na gold. A role de leitura lê a gold e a silver, mas não a bronze.](../../assets/diagramas/engenharia-base-nova-gold.png)
 
-A gold é a camada que o painel lê. Por isso é nela que as decisões de [granularidade](../explicacao/engenharia-granularidade.md) e de [entrega](../guias/engenharia-entrega-camada.md) do nível 3 mostram o que valem: um grão mal escolhido ou uma medida que não soma entram direto no gráfico.
+A gold é a camada que o painel lê. Por isso é nela que as decisões de [granularidade](../explicacao/engenharia-granularidade.md) e de [entrega](../guias/engenharia-entrega-camada.md) do nível 4 mostram o que valem: um grão mal escolhido ou uma medida que não soma entram direto no gráfico.
 
 ## O que você vai aprender
 
@@ -72,7 +72,7 @@ models:
         description: Soma do valor global dos instrumentos, em reais.
 ```
 
-A descrição de uma gold é a especificação para quem vai **usar** a tabela. A [aula de entrega](../guias/engenharia-entrega-camada.md) do nível 3 pediu que ela dissesse o que a linha é, a população e o que a ausência significa. Esta diz tudo isso, e acrescenta um aviso que o gráfico vai precisar: o mês é o da assinatura.
+A descrição de uma gold é a especificação para quem vai **usar** a tabela. A [aula de entrega](../guias/engenharia-entrega-camada.md) do nível 4 pediu que ela dissesse o que a linha é, a população e o que a ausência significa. Esta diz tudo isso, e acrescenta um aviso que o gráfico vai precisar: o mês é o da assinatura.
 
 Repare no que **não** tem aqui: um teste `unique` na chave. A chave da gold é composta por três colunas, e o `unique` nativo do dbt trabalha com uma. O teste do grão vem no passo 4, como singular.
 
@@ -129,7 +129,7 @@ from bronze, gold
 where bronze.quantidade <> gold.quantidade or bronze.valor <> gold.valor
 ```
 
-O primeiro garante o grão: nenhuma combinação aparece duas vezes. O segundo é a **reconciliação** do nível 3: a gold não pode ter mais nem menos do que entrou. Como a população não tem filtro, a quantidade e o valor da gold precisam ser **exatamente** os da bronze. Se um dia a especificação pedir um filtro, a conferência passa a descontar o que foi excluído, e cada diferença ganha uma explicação escrita.
+O primeiro garante o grão: nenhuma combinação aparece duas vezes. O segundo é a **reconciliação** do nível 4: a gold não pode ter mais nem menos do que entrou. Como a população não tem filtro, a quantidade e o valor da gold precisam ser **exatamente** os da bronze. Se um dia a especificação pedir um filtro, a conferência passa a descontar o que foi excluído, e cada diferença ganha uma explicação escrita.
 
 ## Passo 5: rodar a cadeia inteira
 
@@ -188,7 +188,7 @@ Quatorze linhas para trinta instrumentos, e o total fecha: 30 instrumentos e R$ 
 - **Duas linhas em 2025.** São os contratos assinados em fevereiro e dezembro de 2025 e publicados em janeiro de 2026, as esquisitices da ficha da fonte. Entram no mês da assinatura, como a descrição avisa, e **não** em janeiro de 2026.
 - **Dezembro de 2025 domina o valor**, com um único contrato de R$ 1,16 milhão. Um gráfico de valor por mês teria uma barra enorme e muitas pequenas. É a realidade dos dados, e quem apresenta precisa saber.
 - **Valor global não é valor pago.** Um contrato de R$ 1 milhão assinado em dezembro pode ter pago nada até junho. A pergunta é sobre o **contratado**, como a [aula de planejamento](../explicacao/engenharia-planejamento-modelos.md) distinguiu de empenhado e pago.
-- **"Empenho" aqui é um tipo de instrumento do PNCP**: o órgão usa a própria nota de empenho como contrato. Não é a tabela de empenhos que o nível 3 estudou.
+- **"Empenho" aqui é um tipo de instrumento do PNCP**: o órgão usa a própria nota de empenho como contrato. Não é a tabela de empenhos que o nível 4 estudou.
 
 ### As medidas somam, e a média não
 
@@ -275,7 +275,7 @@ Seus três modelos e a seed já fazem parte da `ipea_cosmos_dag`, a DAG que roda
 ## Decisões que a gold deixou de lado
 
 - **Tabela, e não incremental.** A gold é pequena (14 linhas) e recriada a cada execução; reconstruir é mais simples e não depende de chave nem de filtro, como a [aula de histórico](../explicacao/engenharia-historico.md) discutiu.
-- **Sem histórico.** A raw guarda a **versão mais recente** de cada instrumento: uma retificação sobrescreve a linha. Se alguém perguntar "como estava o valor deste contrato em março?", o caminho é um snapshot, como no nível 3, e é outra entrega.
+- **Sem histórico.** A raw guarda a **versão mais recente** de cada instrumento: uma retificação sobrescreve a linha. Se alguém perguntar "como estava o valor deste contrato em março?", o caminho é um snapshot, como no nível 4, e é outra entrega.
 - **Sem percentuais nem médias na tabela.** O gráfico as calcula a partir das duas medidas, como o passo 6 mostrou.
 
 ## Erros comuns

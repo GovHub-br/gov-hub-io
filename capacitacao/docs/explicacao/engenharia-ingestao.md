@@ -2,7 +2,9 @@
 
 > Tipo: **Explicação**
 
-## As três palavras deste nível
+## Os três trabalhos de um pipeline
+
+Nos níveis anteriores, você conheceu a aplicação e deixou o ambiente de pé. Falta o dado chegar ao banco.
 
 Todo indicador do Gov Hub passa por três trabalhos diferentes, feitos por ferramentas diferentes:
 
@@ -14,7 +16,7 @@ Todo indicador do Gov Hub passa por três trabalhos diferentes, feitos por ferra
 
 ![O caminho do dado no Gov Hub: fontes, coleta em Python, raw no PostgreSQL, dbt e Superset, com o Airflow disparando as etapas](../../assets/diagramas/pipeline-ingestao-orquestracao-transformacao.png)
 
-Esta aula trata da primeira. As duas seguintes tratam da orquestração e da transformação. Depois vêm as práticas, em que você faz as três com a mesma fonte.
+Esta aula trata da primeira, e a próxima, da orquestração. Depois vêm as práticas deste nível, em que você faz as duas com a mesma fonte. A [transformação](engenharia-transformacao.md) fica para o nível 4, que parte do dado que você vai gravar aqui.
 
 ## O que é ingestão
 
@@ -95,7 +97,7 @@ Vale conhecer o comportamento do cliente de banco, porque ele aparece nas tabela
 | Não usa aspas nos nomes | O PostgreSQL guarda tudo em minúsculas: `numeroControlePNCP` vira `numerocontrolepncp` |
 | Cria toda coluna como `TEXT` | Tipos ficam para a bronze |
 | Acrescenta colunas novas | Se a API passar a mandar um campo novo, a tabela ganha a coluna |
-| Usa `pandas.json_normalize` | Um `null` em campo numérico pode virar o texto `'NaN'`. Você vai encontrar isso na prática de dbt |
+| Usa `pandas.json_normalize` | Um `null` em campo numérico pode virar o texto `'NaN'`. Você vai encontrar isso na prática de dbt, no nível 4 |
 
 ## Fontes que não são API REST
 

@@ -24,6 +24,8 @@ Use o Jupyter da aplicação, em `http://localhost:8888`. Se ele não estiver no
 %pip install httpx
 ```
 
+O Jupyter da aplicação roda dentro do Docker, então o que você instala ali não mexe no Python do seu computador. Se preferir rodar direto na sua máquina, crie antes um [ambiente virtual](../guias/engenharia-fundamentos-jupyter.md) e abra o Jupyter por ele. O notebook desta prática confere isso na primeira célula.
+
 Os arquivos de estudo que você criar em `notebooks/` não fazem parte de uma contribuição: não os inclua em commits.
 
 ## Passo 1: fazer um pedido e ler a resposta
@@ -77,7 +79,7 @@ Três observações que valem para qualquer fonte:
 
 - **Chave:** `numeroControlePNCP` identifica cada contratação. É por ela que o banco vai evitar duplicatas.
 - **Objetos dentro do registro:** `orgaoEntidade` e `unidadeOrgao` são dicionários. Na hora de gravar, eles viram colunas separadas.
-- **Campos vazios:** `valorTotalHomologado` vem `None` quando a contratação ainda não foi homologada. Guarde isso: vai reaparecer na prática de dbt.
+- **Campos vazios:** `valorTotalHomologado` vem `None` quando a contratação ainda não foi homologada. Guarde isso: vai reaparecer na prática de dbt, no nível 4.
 
 ## Passo 3: percorrer todas as páginas, com nova tentativa
 

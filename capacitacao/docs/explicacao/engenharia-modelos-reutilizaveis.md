@@ -31,7 +31,7 @@ Esta aula trata de onde cada regra deve morar para ser escrita uma vez, revisada
 | Macro | A mesma expressão SQL se repete em vários modelos | `parse_financial_value`, `sisbolsas_bolsista_ativo` |
 | Seed | Uma tabela pequena de referência, mantida à mão e versionada | `seeds/estados_brasil.csv`, com as 27 UFs |
 
-Dois recursos completam a ligação entre esses lugares. `source('compras_gov', 'contratos')` aponta para uma tabela que a ingestão gravou fora do dbt. `ref('contratos')` aponta para outro modelo e **registra a dependência**, e é por ela que o dbt sabe a ordem de execução e quem será afetado por uma mudança. Escrever o nome da tabela direto no SQL (`from contratos.contratos`) funciona, mas esconde a dependência. A mecânica dos dois está na aula [Transformação](engenharia-transformacao.md), no nível 4; aqui, a pergunta é onde cada regra deve ficar.
+Dois recursos completam a ligação entre esses lugares. `source('compras_gov', 'contratos')` aponta para uma tabela que a ingestão gravou fora do dbt. `ref('contratos')` aponta para outro modelo e **registra a dependência**, e é por ela que o dbt sabe a ordem de execução e quem será afetado por uma mudança. Escrever o nome da tabela direto no SQL (`from contratos.contratos`) funciona, mas esconde a dependência. Você usou os dois na [prática de dbt](../tutoriais/engenharia-dbt-camadas.md); aqui, a pergunta é onde cada regra deve ficar.
 
 Um critério prático para a macro: **repetir uma vez é aceitável; na terceira, extraia.** E extraia só o que tem um nome. "Converter valor em reais do formato brasileiro" tem nome; um pedaço qualquer de SQL que por acaso se repete, não.
 
@@ -218,5 +218,5 @@ O destino físico segue a mesma lógica de camadas: o `+database` do projeto, o 
 
 ## Veja também
 
-- [Tabela larga, estrela ou snowflake: escolher a forma da entrega](engenharia-arquiteturas-dados.md)
+- [Prática: transformar com dbt, da raw à gold](../tutoriais/engenharia-dbt-camadas.md)
 - [Posição atual e histórico: reconstrução, incremental e snapshot](engenharia-historico.md)

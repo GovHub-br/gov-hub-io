@@ -8,7 +8,7 @@ A silver `pncp_contratos_tratados`: uma linha por instrumento publicado no PNCP,
 
 ![A silver recebe a bronze, que não é legível pela role de leitura, e a seed estados_brasil. Uma junção à esquerda traz o nome da UF sem perder linhas. O mês de assinatura é calculado. O NI e o nome do fornecedor só passam quando o tipo de pessoa é PJ. O texto livre do objeto e do processo não sobe. A saída tem 30 linhas, as mesmas da bronze, e é legível pela role de leitura. Três testes guardam a camada: unique na chave, relationships entre a UF e a seed, e um teste singular de privacidade.](../../assets/diagramas/engenharia-base-nova-silver.png)
 
-A [aula de camadas](../explicacao/engenharia-camadas.md) do nível 3 disse que a silver é onde as regras de negócio moram, e a [aula de planejamento](../explicacao/engenharia-planejamento-modelos.md) mostrou como uma regra de população esconde linhas. Aqui você aplica as duas coisas numa base nova, e acrescenta uma terceira decisão, que só aparece quando o dado vem de fora: o que **não** deve subir.
+A [aula de camadas](../explicacao/engenharia-camadas.md) do nível 4 disse que a silver é onde as regras de negócio moram, e a [aula de planejamento](../explicacao/engenharia-planejamento-modelos.md) mostrou como uma regra de população esconde linhas. Aqui você aplica as duas coisas numa base nova, e acrescenta uma terceira decisão, que só aparece quando o dado vem de fora: o que **não** deve subir.
 
 ## O que você vai aprender
 
@@ -29,7 +29,7 @@ A especificação da [issue](../guias/engenharia-avaliar-fonte.md) já respondeu
 
 | Decisão | Escolha | Por quê |
 |---|---|---|
-| Quais linhas entram | **Todas** as da bronze, sem filtro | A gold soma tudo que foi publicado, ativo ou não. Um filtro aqui seria uma regra que a especificação não pediu, como o `situacao = 'Ativo'` que o nível 3 mostrou tirando pagamentos da gold |
+| Quais linhas entram | **Todas** as da bronze, sem filtro | A gold soma tudo que foi publicado, ativo ou não. Um filtro aqui seria uma regra que a especificação não pediu, como o `situacao = 'Ativo'` que o nível 4 mostrou tirando pagamentos da gold |
 | Como juntar a UF | `left join` com a seed | Uma UF fora da seed deixa o nome vazio, mas a linha continua. Com `inner join`, ela sumiria |
 | Quem aparece como fornecedor | NI e nome só se `tipo_pessoa = 'PJ'` | Para pessoa física, o NI é um CPF. Para pessoa estrangeira, é outro tipo de identificador |
 | O que não sobe | `objeto`, `processo`, `orgao_nome` e mais seis colunas da bronze | A pergunta não usa. Texto livre, como o objeto, pode citar nomes de pessoas |
@@ -85,7 +85,7 @@ models:
           - not_null
 ```
 
-Repare que a **descrição já diz as regras**: população sem filtro, privacidade do fornecedor, texto livre fora. Quem ler o modelo no catálogo entende o que a tabela é e o que **ela não é**, sem abrir o SQL. A descrição é a especificação que fica junto do código, como a [aula de entrega](../guias/engenharia-entrega-camada.md) do nível 3 mostrou.
+Repare que a **descrição já diz as regras**: população sem filtro, privacidade do fornecedor, texto livre fora. Quem ler o modelo no catálogo entende o que a tabela é e o que **ela não é**, sem abrir o SQL. A descrição é a especificação que fica junto do código, como a [aula de entrega](../guias/engenharia-entrega-camada.md) do nível 4 mostrou.
 
 Os testes novos em relação à bronze:
 
@@ -128,7 +128,7 @@ left join {{ ref("estados_brasil") }} as e on c.uf_sigla = e.sigla_uf
 Leia assim:
 
 - **`ref()`** liga a silver à bronze e à seed, e define a ordem de execução. A silver nunca lê a raw.
-- **`left join`**: toda linha da bronze fica. A condição está no `on`, não num `where`, como na [prática de SQL](engenharia-sql.md) do nível 3.
+- **`left join`**: toda linha da bronze fica. A condição está no `on`, não num `where`, como na [prática de SQL](engenharia-sql.md) do nível 4.
 - **`case when ... then ... end` sem `else`** devolve nulo quando a condição falha. É assim que a regra de privacidade vira "o NI só existe para PJ".
 - **Colunas simples primeiro, cálculos depois.** É uma exigência do `sqlfluff` do projeto (regra ST06), e deixa o que é cálculo agrupado no fim.
 - **Nada de `where`.** Combina com a decisão do passo 1.

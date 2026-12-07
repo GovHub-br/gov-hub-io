@@ -95,7 +95,7 @@ O `make dev` cria essas Variables e a Connection no ambiente local. Em produçã
 | Caminho | O que tem |
 |---|---|
 | `airflow_lappis/dags/data_ingest/<fonte>/` | Uma ou mais DAGs de coleta por fonte |
-| `airflow_lappis/dags/dbt/ipea/cosmos_dag.py` | A DAG que roda o dbt (veja a prática de dbt) |
+| `airflow_lappis/dags/dbt/ipea/cosmos_dag.py` | A DAG que roda o dbt (veja a prática de dbt, no nível 4) |
 | `airflow_lappis/plugins/schedule_loader.py` | Leitura da Variable `dynamic_schedules` |
 | `airflow_lappis/airflow.cfg` e `docker-compose.yml` | Configuração do Airflow local: fuso `America/Sao_Paulo`, `LocalExecutor`, modo `standalone` |
 
@@ -108,5 +108,5 @@ O `make dev` cria essas Variables e a Connection no ambiente local. Em produçã
 ## Veja também
 
 - [Ingestão: trazer o dado da fonte para o banco](engenharia-ingestao.md)
-- [Transformação: da raw à gold com SQL versionado](engenharia-transformacao.md)
+- [Cargas completas, incrementais e idempotência](engenharia-idempotencia.md)
 - [Prática: orquestrar a coleta com o Airflow](../tutoriais/engenharia-airflow-dag.md)

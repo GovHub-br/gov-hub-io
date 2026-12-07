@@ -4,7 +4,7 @@
 
 ## Os 120 mil que apareceram duas vezes
 
-No último passo da [segunda parte da prática de SQL](../tutoriais/engenharia-sql-medidas.md), a soma do valor global dos contratos ativos deu 365.500,50, quando o certo era 245.500,50. Nenhum dado estava errado e o SQL executou sem erro. O contrato 101 tem dois empenhos; ao juntar contratos e empenhos, ele virou duas linhas, e o seu valor global foi somado duas vezes.
+No último passo da [segunda parte da prática de SQL](../tutoriais/engenharia-sql-medidas.md), a soma do valor global dos contratos ativos deu 62.310.479,25, quando o certo era 31.714.939,50. Nenhum dado estava errado e o SQL executou sem erro. O contrato 101 tem dois empenhos; ao juntar contratos e empenhos, ele virou duas linhas, e o seu valor global foi somado duas vezes. O mesmo aconteceu com os outros contratos que têm mais de um empenho.
 
 Esse é o erro de modelagem mais comum em indicadores, e ele tem nome: **misturar granularidades**. Esta aula explica o conceito e mostra a correção, que é a mesma usada no modelo real `contratos_resumo`.
 
@@ -51,8 +51,8 @@ where c.situacao = 'Ativo';
 
 ```text
  total_contratado | total_pago
-------------------+------------
-        365500.50 |   95500.50
+------------------+-------------
+      62310479.25 | 16143774.25
 ```
 
 O total pago está certo; o contratado, não. A diferença de comportamento entre as duas colunas é a pista: o total pago está somando uma medida **da granularidade do resultado** (um empenho por linha), e o contratado está somando uma medida que foi copiada.
@@ -65,7 +65,8 @@ from estudo_modelagem.bronze_contratos as c
 left join estudo_modelagem.bronze_empenhos as e on e.contrato_id = c.id
 where c.situacao = 'Ativo'
 group by c.id
-order by c.id;
+order by c.id
+limit 4;
 ```
 
 ```text
@@ -74,6 +75,7 @@ order by c.id;
  101 |      2
  102 |      1
  103 |      1
+ 105 |      2
 ```
 
 O 101 vale duas linhas. A correção é **levar os empenhos à granularidade do contrato antes de juntar**: some os pagamentos por contrato e só depois junte esse resumo, que tem no máximo uma linha por contrato.
@@ -93,8 +95,8 @@ where c.situacao = 'Ativo';
 
 ```text
  total_contratado | total_pago
-------------------+------------
-        245500.50 |   95500.50
+------------------+-------------
+      31714939.50 | 16143774.25
 ```
 
 Os dois totais agora estão certos. Leia a regra assim: **some cada medida na granularidade a que ela pertence e junte só tabelas que já estão na granularidade do resultado.**
@@ -139,16 +141,21 @@ select contrato_id, count(*) as empenhos
 from estudo_modelagem.bronze_empenhos
 where contrato_id is not null
 group by contrato_id
-having count(*) > 1;
+having count(*) > 1
+order by contrato_id
+limit 4;
 ```
 
 ```text
  contrato_id | empenhos
 -------------+----------
  101         |        2
+ 105         |        2
+ 107         |        3
+ 110         |        2
 ```
 
-Qualquer linha nesse resultado avisa que juntar empenhos a contratos vai multiplicar contratos.
+Qualquer linha nesse resultado avisa que juntar empenhos a contratos vai multiplicar contratos. Na base de estudo, são 99 contratos nessa situação; o `limit` mostra os quatro primeiros.
 
 ## Nem toda medida pode ser somada
 
@@ -160,13 +167,13 @@ Mesmo na granularidade certa, algumas medidas não podem ser somadas:
 | Semiaditiva | Saldo a pagar no fim de cada mês | Entre contratos, sim; entre meses, não: o saldo de março mais o de abril não é o saldo de nada |
 | Não aditiva | Percentual pago, preço médio | Não; recalcule a partir das medidas aditivas |
 
-O percentual pago é o caso mais traiçoeiro, porque a média parece razoável:
+O percentual pago é o caso mais traiçoeiro, porque a média parece razoável. Para fazer a conta de cabeça, fique com dois contratos de referência:
 
 ```sql
 select contrato_id, valor_global, despesas_pagas,
        round(100 * despesas_pagas / nullif(valor_global, 0), 2) as percentual_pago
 from estudo_modelagem.gold_contratos_resumo
-where despesas_pagas is not null
+where contrato_id in ('101', '102')
 order by contrato_id;
 ```
 
@@ -183,7 +190,7 @@ Qual é o percentual pago desses dois contratos juntos?
 select round(avg(100 * despesas_pagas / valor_global), 2) as media_dos_percentuais,
        round(100 * sum(despesas_pagas) / sum(valor_global), 2) as percentual_do_total
 from estudo_modelagem.gold_contratos_resumo
-where despesas_pagas is not null;
+where contrato_id in ('101', '102');
 ```
 
 ```text

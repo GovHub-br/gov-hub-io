@@ -8,7 +8,7 @@ Deixar a gold pronta para quem vai usá-la sem conversar com você: com descriç
 
 ![O que alguém de fora precisa saber sobre a tabela e onde cada resposta mora. A descrição do modelo no schema.yml diz o que a linha é, a população e o que a ausência significa, e aparece na documentação gerada pelo dbt, junto com a linhagem. O acesso mostra à role de leitura só a silver e a gold, e é o que o Superset lista. A atualização depende de três datas: a do fato, na tabela; a da carga, no dt_ingest; e a da transformação, na tabela models_metadata, que registra o projeto inteiro a cada execução. As descrições não vão para o PostgreSQL: quem abre a tabela só no banco não as vê.](../../assets/diagramas/engenharia-base-nova-documentacao.png)
 
-Na [aula de entrega](engenharia-entrega-camada.md) do nível 3, a descrição apareceu como parte da validação. Aqui ela é o assunto principal, porque é o que sobra depois que você sai: a pessoa que abrir o painel daqui a seis meses só tem a tabela, as descrições e o que o dbt gerar a partir delas.
+Na [aula de entrega](engenharia-entrega-camada.md) do nível 4, a descrição apareceu como parte da validação. Aqui ela é o assunto principal, porque é o que sobra depois que você sai: a pessoa que abrir o painel daqui a seis meses só tem a tabela, as descrições e o que o dbt gerar a partir delas.
 
 ## Antes de começar
 

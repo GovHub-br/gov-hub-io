@@ -18,7 +18,7 @@ Três modelos dbt sobre a tabela que a sua DAG gravou, `formacao.pncp_contrataco
 
 ## Antes de começar
 
-- A [prática do Airflow](engenharia-airflow-dag.md) concluída: `formacao.pncp_contratacoes` com 61 linhas.
+- A [prática do Airflow](engenharia-airflow-dag.md), do nível 3, concluída: `formacao.pncp_contratacoes` com 61 linhas.
 - Os arquivos desta prática ficam no projeto dbt da aplicação, `airflow_lappis/dags/dbt/ipea/`. São arquivos de estudo: não entram em commit.
 
 ## Passo 0: preparar o terminal do dbt
@@ -376,5 +376,5 @@ As tabelas dos schemas `formacao` e `formacao_dw` podem ficar no banco local ou 
 
 ## Próximos passos
 
-- [O caminho de uma base nova, da issue ao painel](../explicacao/engenharia-base-nova.md), no nível 5
+- [Onde mora cada regra: modelos, macros e reutilização no dbt](../explicacao/engenharia-modelos-reutilizaveis.md)
 - [Transformação: da raw à gold com SQL versionado](../explicacao/engenharia-transformacao.md)

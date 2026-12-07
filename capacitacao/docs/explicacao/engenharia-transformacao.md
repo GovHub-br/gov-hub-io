@@ -4,7 +4,7 @@
 
 ## Por que transformar dentro do banco
 
-A ingestão deixou na raw o dado como chegou: tudo em texto, com nomes de colunas da fonte e sem nenhuma regra. Um painel não pode ler isso diretamente. Alguém precisa converter `'16505.36'` em número, juntar o código da UF com o nome do estado, somar por mês e decidir o que é "economia".
+Até aqui, você transformou a base de estudo à mão, em SQL: na [aula de camadas](engenharia-camadas.md), criou uma visão para cada etapa e cuidou da ordem em que elas se apoiam. Agora volte à tabela que a sua coleta deixou na raw, no nível 3: o dado como chegou, tudo em texto, com os nomes de colunas da fonte e sem nenhuma regra. Para chegar a um painel, alguém precisa converter `'16505.36'` em número, juntar o código da UF com o nome do estado, somar por mês e decidir o que é "economia". E esse SQL precisa ficar versionado, testado e rodar todo dia.
 
 No Gov Hub, esse trabalho é feito **dentro do PostgreSQL, em SQL**, depois da carga. É o padrão ELT que você viu no nível 1: extrair, carregar e só então transformar. A vantagem é que a raw continua intacta: se uma regra estiver errada, você corrige o SQL e recalcula, sem coletar de novo.
 
@@ -28,6 +28,8 @@ As chaves duplas `{{ }}` são resolvidas pelo dbt antes de o SQL chegar ao banco
 
 ## As camadas, pasta por pasta
 
+No projeto, bronze, silver e gold deixam de ser visões soltas: cada camada é uma pasta de modelos dbt.
+
 O projeto dbt da aplicação fica em `airflow_lappis/dags/dbt/ipea/`. Cada domínio (contratos, pessoas, TED, orçamento) tem a mesma estrutura de pastas, e cada pasta é uma camada:
 
 ![Camadas do dbt no repositório: raw declarada em sources.yml; bronze corrige tipos e nomes; silver aplica junções e regras; gold entrega o dado agregado para o painel](../../assets/diagramas/camadas-dbt-no-repositorio.png)
@@ -38,22 +40,7 @@ O projeto dbt da aplicação fica em `airflow_lappis/dags/dbt/ipea/`. Cada domí
 | **Silver** | O dado está completo e coerente? | Juntar tabelas, remover duplicatas, aplicar regras | `contratos_dbt/silver/contratos_empenhos.sql` |
 | **Gold** | O dado responde à pergunta do painel? | Agregar, calcular indicadores, nomes de negócio | `contratos_dbt/gold/contratos_resumo.sql` |
 
-O arquivo `dbt_project.yml` aplica configurações por pasta. Um trecho real:
-
-```yaml
-contratos_dbt:
-  +materialized: table
-  +schema: contratos
-  bronze:
-    +materialized: incremental
-    +grants:
-      select: []
-  silver:
-    +grants:
-      select: ["{{ env_var('DB_DW_READONLY_ROLE', 'de_postgres') }}"]
-```
-
-Leia assim: todo modelo em `contratos_dbt/` vira tabela no schema `contratos`; a bronze é incremental e ninguém de fora a lê; a silver pode ser lida pelo papel somente leitura. Um modelo novo numa pasta existente herda tudo isso, sem você escrever nada.
+Como no trecho do `dbt_project.yml` que você leu na aula de camadas, cada pasta define a materialização, o schema e quem pode ler. Um modelo novo numa pasta existente herda tudo isso, sem você escrever nada.
 
 ## Um exemplo pequeno, do início ao fim
 
@@ -118,6 +105,6 @@ O **Astronomer Cosmos** é a biblioteca que faz essa ponte: ele lê o projeto db
 
 ## Veja também
 
-- [Orquestração: quem roda o quê, quando e em que ordem](engenharia-orquestracao.md)
+- [Tabela larga, estrela ou snowflake: escolher a forma da entrega](engenharia-arquiteturas-dados.md)
 - [Prática: transformar com dbt, da raw à gold](../tutoriais/engenharia-dbt-camadas.md)
-- [Raw, bronze, silver e gold](engenharia-camadas.md)
+- [Orquestração: quem roda o quê, quando e em que ordem](engenharia-orquestracao.md)

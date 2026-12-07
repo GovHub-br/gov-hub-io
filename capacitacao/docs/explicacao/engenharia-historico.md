@@ -4,6 +4,8 @@
 
 ## Quanto valia o contrato na semana passada?
 
+Para tratar de histórico, voltamos à base de estudo, em que dá para mudar um valor e conferir o que se perde.
+
 Em 03/10, um aditivo elevou o valor global do contrato 101 de 120.000,00 para 132.000,00. A carga do dia seguinte trouxe o valor novo, e a gold passou a mostrar 132.000,00, como deveria. Uma semana depois, a auditoria pergunta: **qual era o valor do contrato no dia 02/10, quando o relatório mensal foi fechado?**
 
 A gold não sabe responder. A bronze de contratos é reconstruída a cada execução a partir da raw, e a raw guarda o que a fonte manda hoje. O 120.000,00 não está mais em lugar nenhum.
@@ -172,7 +174,7 @@ select ne, despesas_pagas from estudo_modelagem.empenhos_chave_ne order by ne;
  2026NE000102 |       22000.00
 ```
 
-Uma linha por empenho, total de 52.000,00. A chave identifica **o registro**, e o valor é um atributo que pode mudar. Leia a regra assim: **a chave responde "qual registro é este?", nunca "qual é o valor dele?"** A aula [Cargas completas, incrementais e idempotência](engenharia-idempotencia.md), no nível 4, mostra o erro oposto: uma chave com colunas de menos, que faz registros diferentes se sobrescreverem.
+Uma linha por empenho, total de 52.000,00. A chave identifica **o registro**, e o valor é um atributo que pode mudar. Leia a regra assim: **a chave responde "qual registro é este?", nunca "qual é o valor dele?"** A aula [Cargas completas, incrementais e idempotência](engenharia-idempotencia.md), no nível 3, mostrou o erro oposto: uma chave com colunas de menos, que faz registros diferentes se sobrescreverem.
 
 Ao terminar, apague as tabelas de estudo desta seção:
 
@@ -234,7 +236,7 @@ where table_schema = 'contratos'
   and column_name = 'natureza_despesa_detalhada';
 ```
 
-Nenhuma linha quer dizer que a tabela é anterior à mudança. Para alinhar tabela e modelo, reconstrua o incremental com `dbt run --select empenhos_tesouro --full-refresh`, que apaga e recria a tabela a partir da raw. Antes, confirme duas coisas: que a raw ainda tem todo o período de que a tabela precisa e que os modelos seguintes serão executados de novo. O [guia de reprocessamento](../guias/engenharia-reprocessamento.md), no nível 4, detalha esse cuidado.
+Nenhuma linha quer dizer que a tabela é anterior à mudança. Para alinhar tabela e modelo, reconstrua o incremental com `dbt run --select empenhos_tesouro --full-refresh`, que apaga e recria a tabela a partir da raw. Antes, confirme duas coisas: que a raw ainda tem todo o período de que a tabela precisa e que os modelos seguintes serão executados de novo. O [guia de reprocessamento](../guias/engenharia-reprocessamento.md), no nível 3, detalha esse cuidado.
 
 ## Os snapshots do projeto
 
